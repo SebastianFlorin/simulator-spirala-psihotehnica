@@ -1,0 +1,2044 @@
+<!DOCTYPE html>
+<html lang="ro" data-theme="navy">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b1830" id="metaTheme">
+<meta name="color-scheme" content="dark light">
+<title>Simulator Test Lahy</title>
+
+<!-- Teme: un singur tabel alimentează CSS-ul, meniul de teme și desenul de pe canvas -->
+<script>
+(function(){
+  var T=[
+    {id:'navy',name:'Albastru închis',dark:1,bg:'#0b1830',panel:'#12254a',panel2:'#0c1b38',text:'#e8eefb',muted:'#9aaed3',line:'#2b4679',accent:'#e9b44c',ink:'#1b1403',disc1:'#cdd4e0',disc2:'#8f9bb2',slot:'#040810',good:'#3fdc97',bad:'#ff5565'},
+    {id:'black',name:'Negru',dark:1,bg:'#000000',panel:'#0f0f12',panel2:'#070709',text:'#f3f3f5',muted:'#9a9aa6',line:'#2b2b32',accent:'#6fd0ff',ink:'#02141e',disc1:'#c4c8d0',disc2:'#80858f',slot:'#000000',good:'#3fdc97',bad:'#ff5565'},
+    {id:'white',name:'Alb clasic',dark:0,bg:'#f3f4f7',panel:'#ffffff',panel2:'#e8ebf1',text:'#131923',muted:'#566175',line:'#cbd2de',accent:'#1c46ad',ink:'#ffffff',disc1:'#dde2ea',disc2:'#b0b9c7',slot:'#141922',good:'#0d8a57',bad:'#d3263a'},
+    {id:'green',name:'Verde pădure',dark:1,bg:'#0a1d14',panel:'#12301f',panel2:'#0c2217',text:'#e6f4ea',muted:'#97b9a3',line:'#2a5a3f',accent:'#c9e265',ink:'#14200a',disc1:'#cfd8d2',disc2:'#8fa196',slot:'#040d08',good:'#4be28f',bad:'#ff6270'},
+    {id:'teal',name:'Turcoaz',dark:1,bg:'#06222a',panel:'#0d3944',panel2:'#082d36',text:'#e3f6f8',muted:'#8fbcc4',line:'#216a78',accent:'#ffcf5a',ink:'#241a02',disc1:'#cbd9dc',disc2:'#8aa3a9',slot:'#031014',good:'#46e2a5',bad:'#ff6270'},
+    {id:'violet',name:'Violet',dark:1,bg:'#1a1030',panel:'#2a1b4d',panel2:'#201440',text:'#efe8fc',muted:'#b0a1d6',line:'#4a3a85',accent:'#ffb36b',ink:'#26130a',disc1:'#d3cde0',disc2:'#9a91b3',slot:'#0a0516',good:'#4be2a0',bad:'#ff6275'},
+    {id:'burgundy',name:'Bordo',dark:1,bg:'#2a0c14',panel:'#44131f',panel2:'#35101a',text:'#fbe9ec',muted:'#d0a0a9',line:'#76303f',accent:'#f2c46d',ink:'#271904',disc1:'#d8cfd1',disc2:'#a28b91',slot:'#12040a',good:'#4be2a0',bad:'#ff7a86'},
+    {id:'amber',name:'Chihlimbar',dark:1,bg:'#241705',panel:'#3a2709',panel2:'#2e1f07',text:'#fbf0da',muted:'#cdb487',line:'#6b4d17',accent:'#ffc233',ink:'#241a02',disc1:'#dbd3c3',disc2:'#a39881',slot:'#100a02',good:'#52e29a',bad:'#ff6a62'},
+    {id:'graphite',name:'Grafit',dark:1,bg:'#1a1d22',panel:'#262a31',panel2:'#20242a',text:'#eceef2',muted:'#a0a7b3',line:'#3a404b',accent:'#9ad66c',ink:'#101a07',disc1:'#c9ced6',disc2:'#868e9b',slot:'#0a0c0f',good:'#4be2a0',bad:'#ff6270'},
+    {id:'sand',name:'Nisip',dark:0,bg:'#efe7d8',panel:'#fbf7ee',panel2:'#e5dcc9',text:'#2a2318',muted:'#6f6552',line:'#cfc3a9',accent:'#9a3b12',ink:'#ffffff',disc1:'#d8d4cb',disc2:'#aaa597',slot:'#1b1710',good:'#12803f',bad:'#c4262e'}
+  ];
+  var css='';
+  for(var i=0;i<T.length;i++){
+    var t=T[i];
+    css+=':root[data-theme="'+t.id+'"]{color-scheme:'+(t.dark?'dark':'light')+';--bg:'+t.bg+';--panel:'+t.panel+';--panel2:'+t.panel2+';--text:'+t.text+';--muted:'+t.muted+';--line:'+t.line+';--accent:'+t.accent+';--ink:'+t.ink+';--disc1:'+t.disc1+';--disc2:'+t.disc2+';--slot:'+t.slot+';--good:'+t.good+';--bad:'+t.bad+'}\n';
+  }
+  var st=document.createElement('style');
+  st.id='themeCss';
+  st.textContent=css;
+  document.head.appendChild(st);
+  var id='navy';
+  try{ id=localStorage.getItem('lahy.theme')||'navy'; }catch(e){}
+  var ok=false;
+  for(var j=0;j<T.length;j++){ if(T[j].id===id){ ok=true; } }
+  if(!ok){ id='navy'; }
+  document.documentElement.setAttribute('data-theme',id);
+  window.LAHY_THEMES=T;
+})();
+</script>
+
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text)}
+body{
+  font:15px/1.4 "Avenir Next","Segoe UI Variable Text","Segoe UI",Roboto,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;overflow:hidden;overscroll-behavior:none;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
+}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---------- schelet ---------- */
+#app{
+  height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;
+  padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
+}
+#bar{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand actions" "hud hud";gap:8px 6px;align-items:center}
+.brand{grid-area:brand;display:flex;align-items:center;gap:9px;min-width:0}
+.logo{width:28px;height:28px;flex:none;fill:none;stroke:var(--accent);stroke-width:1.7;stroke-linecap:round}
+.bt{display:flex;flex-direction:column;line-height:1.12;min-width:0}
+.bt b{font-size:16px;font-weight:700;white-space:nowrap}
+.bt small{color:var(--muted);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.actions{grid-area:actions;position:relative;display:flex;align-items:center}
+.tbtn{appearance:none;background:transparent;border:0;padding:8px 8px;border-radius:9px;color:var(--muted);font-size:13.5px;font-weight:600;cursor:pointer}
+.tbtn:hover,.tbtn:focus-visible{color:var(--text);background:var(--panel)}
+.sndBtn{
+  appearance:none;position:relative;display:inline-grid;place-items:center;width:30px;height:30px;margin-right:4px;padding:0;border-radius:50%;
+  border:1.5px solid var(--muted);background:transparent;color:var(--text);cursor:pointer;opacity:.8;flex:none;
+}
+.sndBtn::before{content:"";position:absolute;inset:-7px -3px}
+.sndBtn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sndBtn:hover,.sndBtn:focus-visible{opacity:1;border-color:var(--accent)}
+.sndBtn.off{opacity:1;color:var(--bad);border-color:var(--bad)}
+.themeBtn{
+  appearance:none;position:relative;width:28px;height:28px;margin-left:6px;padding:0;border-radius:50%;
+  border:1.5px solid var(--muted);background:transparent;cursor:pointer;opacity:.8;flex:none;
+}
+.themeBtn::before{content:"";position:absolute;inset:-9px}
+.themeBtn span{position:absolute;inset:4px;border-radius:50%;background:linear-gradient(90deg,var(--text) 50%,transparent 50%)}
+.themeBtn:hover,.themeBtn[aria-expanded="true"]{opacity:1;border-color:var(--accent)}
+.ctlBtn{
+  appearance:none;position:relative;display:inline-flex;align-items:center;gap:5px;height:28px;margin-left:6px;padding:0 8px;border-radius:999px;
+  border:1.5px solid var(--muted);background:transparent;color:var(--text);cursor:pointer;opacity:.8;flex:none;
+}
+.ctlBtn::before{content:"";position:absolute;inset:-9px -4px}
+.ctlBtn .ic{display:inline-flex}
+.ctlBtn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ctlBtn .cn{display:none;font-size:12.5px;font-weight:600;white-space:nowrap}
+.ctlBtn .car{font-size:9px;opacity:.75}
+.ctlBtn:hover,.ctlBtn[aria-expanded="true"]{opacity:1;border-color:var(--accent)}
+@media (min-width:760px){.ctlBtn .cn{display:inline}}
+.menu{
+  position:absolute;right:0;top:calc(100% + 8px);z-index:60;min-width:216px;max-height:min(72dvh,460px);overflow:auto;
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 16px 44px rgba(0,0,0,.5);
+}
+.menu button{display:flex;align-items:center;gap:11px;width:100%;padding:9px 10px;border:0;background:transparent;border-radius:10px;text-align:left;cursor:pointer;font-size:14.5px}
+.menu button:hover,.menu button:focus-visible{background:var(--panel2)}
+.menu .sw{flex:none;width:22px;height:22px;border-radius:50%;border:1px solid rgba(128,128,128,.55);background:linear-gradient(135deg,var(--c1) 54%,var(--c2) 54%)}
+.menu .nm{flex:1}
+.menu .ck{visibility:hidden;color:var(--accent);font-weight:700}
+.menu button[aria-checked="true"] .ck{visibility:visible}
+.menu.wide{width:min(340px,calc(100vw - 20px));max-height:min(calc(100dvh - 76px),580px)}
+.menu button:disabled{opacity:.5;cursor:not-allowed}
+.menu button:disabled:hover{background:transparent}
+.menu .mic{flex:none;display:inline-flex;color:var(--muted)}
+.menu .mic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.menu button[aria-checked="true"] .mic{color:var(--accent)}
+.menu .nm2{flex:1;min-width:0}
+.menu .nm2 b{display:block;font-weight:650;font-size:14.5px}
+.menu .nm2 small{display:block;color:var(--muted);font-size:12px;line-height:1.3;margin-top:1px}
+.sheet a{color:var(--accent)}
+
+/* ---------- contoare (aspect de aparat) ---------- */
+#hud{grid-area:hud;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.ctr{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 6px 7px;min-width:0}
+.ctr .lbl{display:flex;align-items:center;font-size:11.5px;color:var(--muted);margin-bottom:3px;white-space:nowrap;overflow:hidden}
+.ctr .lbl .lt{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.ctr .val{
+  display:block;background:#090d14;color:#f4ebd3;border-radius:7px;padding:2px 5px;text-align:right;font-weight:650;
+  font-size:clamp(14px,4.4vw,21px);line-height:1.35;font-variant-numeric:tabular-nums;white-space:nowrap;
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.75),0 1px 0 rgba(255,255,255,.07);
+}
+.ctr.hot .val{color:#ff9aa3;box-shadow:inset 0 0 0 1px var(--bad),0 0 16px rgba(255,70,90,.5)}
+.lamp{display:inline-block;flex:none;width:9px;height:9px;border-radius:50%;margin-right:6px;background:#4a1118;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.lamp.on{background:#ff3b4d;box-shadow:0 0 10px 2px rgba(255,59,77,.85)}
+
+/* ---------- zona principală ---------- */
+#main{display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,2.3fr) minmax(150px,1fr);grid-template-areas:"L S R";gap:10px;min-height:0}
+#zoneL{grid-area:L}#zoneR{grid-area:R}#stage{grid-area:S}
+#stage{position:relative;min-width:0;min-height:0;border-radius:18px;background:var(--panel2);border:1px solid var(--line);overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#stageBtns{position:absolute;left:10px;top:10px;display:flex;gap:6px}
+.mini{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:999px;padding:6px 13px;font-size:13px;font-weight:600;cursor:pointer;min-height:32px}
+.mini:hover{border-color:var(--accent)}
+#banner{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);max-width:calc(100% - 24px);background:var(--panel);border:1px solid var(--accent);color:var(--text);padding:7px 14px;border-radius:999px;font-size:13.5px;text-align:center}
+.card{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88%,360px);background:var(--panel);border:1px solid var(--line);
+  border-radius:18px;padding:18px 18px 16px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.45);
+  max-height:calc(100% - 12px);overflow:auto;overscroll-behavior:contain;
+}
+.card h1{margin:0 0 4px;font-size:21px;font-weight:700}
+.card p{margin:6px 0;color:var(--muted);font-size:13.5px}
+.card .small{font-size:12.5px}
+.card .btn{margin:10px 0 4px}
+.card .links{display:flex;flex-wrap:wrap;justify-content:center;gap:0 16px}
+.linkbtn{appearance:none;background:none;border:0;padding:4px 2px;color:var(--text);font-size:13.5px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
+/* ---------- comenzile ---------- */
+.zone{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:10px 10px 8px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:6px;min-height:0;min-width:0}
+.zhead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px}
+.zhead b{font-weight:700}
+.zhead span{color:var(--muted);font-size:18px;line-height:1}
+.ctl{position:relative;min-height:0;touch-action:none;cursor:grab}
+.ctl:active{cursor:grabbing}
+.zfoot{display:flex;justify-content:space-between;gap:6px;color:var(--muted);font-size:12.5px;min-height:17px;font-variant-numeric:tabular-nums}
+.hint{white-space:nowrap}
+.dial{position:absolute;inset:0;width:100%;height:100%}
+.d-body{fill:var(--panel2);stroke:var(--line);stroke-width:1.6}
+.tk{stroke:var(--muted);stroke-width:1.3;opacity:.5}
+.tk.l{stroke-width:2.3;opacity:.95}
+.d-face{fill:var(--panel);stroke:var(--line);stroke-width:1.4}
+.d-knurl{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:1.2 3.2;opacity:.45}
+.d-knob{fill:var(--accent);stroke:var(--panel2);stroke-width:3}
+.d-knobdot{fill:var(--ink);opacity:.55}
+.d-hub{fill:var(--panel2);stroke:var(--line);stroke-width:1.4}
+.d-arr{fill:var(--accent)}
+.ctl.on .d-body{stroke:var(--accent)}
+.lever{position:absolute;inset:0}
+.lever .track{
+  position:absolute;border-radius:999px;background:var(--panel2);border:1px solid var(--line);box-shadow:inset 0 3px 8px rgba(0,0,0,.4);
+}
+.lever.h .track{left:2%;right:2%;top:50%;height:calc(var(--hs,58px) - 12px);transform:translateY(-50%);background-image:repeating-linear-gradient(90deg,transparent 0 17px,var(--line) 17px 18px)}
+.lever.v .track{top:2%;bottom:2%;left:50%;width:calc(var(--hs,58px) - 12px);transform:translateX(-50%);background-image:repeating-linear-gradient(0deg,transparent 0 17px,var(--line) 17px 18px)}
+.lever .mid{position:absolute;background:var(--muted);opacity:.55}
+.lever.h .mid{left:50%;top:calc(50% - var(--hs,58px)/2 - 2px);width:2px;height:calc(var(--hs,58px) + 4px);transform:translateX(-1px)}
+.lever.v .mid{top:50%;left:calc(50% - var(--hs,58px)/2 - 2px);height:2px;width:calc(var(--hs,58px) + 4px);transform:translateY(-1px)}
+.lever .handle{
+  position:absolute;width:var(--hs,58px);height:var(--hs,58px);border-radius:17px;background:var(--accent);transform:translate(-50%,-50%);
+  box-shadow:0 4px 12px rgba(0,0,0,.5),inset 0 -4px 0 rgba(0,0,0,.2),inset 0 2px 0 rgba(255,255,255,.4);
+  background-image:repeating-linear-gradient(90deg,transparent 0 6px,rgba(0,0,0,.12) 6px 7px);
+}
+.lever.h .handle{top:50%;left:50%}
+.lever.v .handle{left:50%;top:50%;background-image:repeating-linear-gradient(0deg,transparent 0 6px,rgba(0,0,0,.12) 6px 7px)}
+.ctl.on .handle{filter:brightness(1.12)}
+
+/* ---------- joystick virtual ---------- */
+.stick{position:absolute;inset:0}
+.stick .srail{position:absolute;border-radius:999px;background:var(--panel2);border:1px solid var(--line);box-shadow:inset 0 3px 8px rgba(0,0,0,.4)}
+.stick.h .srail{left:2%;right:2%;top:50%;height:calc(var(--kn,56px) + 16px);transform:translateY(-50%)}
+.stick.v .srail{top:2%;bottom:2%;left:50%;width:calc(var(--kn,56px) + 16px);transform:translateX(-50%)}
+.stick .sc{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--line)}
+.stick .sknob{
+  position:absolute;left:50%;top:50%;width:var(--kn,56px);height:var(--kn,56px);border-radius:50%;transform:translate(-50%,-50%);
+  background:radial-gradient(circle at 36% 30%,rgba(255,255,255,.55),transparent 46%),var(--accent);
+  box-shadow:0 6px 14px rgba(0,0,0,.5),inset 0 -5px 0 rgba(0,0,0,.22);
+}
+.stick .sknob i{position:absolute;inset:26%;border-radius:50%;border:2px solid rgba(0,0,0,.28)}
+.ctl.on .sknob{filter:brightness(1.12)}
+/* joystick liber: disc cu cruce și diagonale, knobul merge în orice direcție */
+.stick.free .sbase{position:absolute;left:50%;top:50%;width:var(--sd,150px);height:var(--sd,150px);margin:calc(var(--sd,150px)/-2) 0 0 calc(var(--sd,150px)/-2);border-radius:50%;background:var(--panel2);border:1px solid var(--line);box-shadow:inset 0 3px 10px rgba(0,0,0,.4);overflow:hidden}
+.stick.free .sbase i{position:absolute;left:50%;top:50%;background:var(--line);opacity:.85}
+.stick.free .sx{width:88%;height:1px;transform:translate(-50%,-50%)}
+.stick.free .sy{width:1px;height:88%;transform:translate(-50%,-50%)}
+.stick.free .sd1,.stick.free .sd2{width:72%;height:1px;opacity:.42}
+.stick.free .sd1{transform:translate(-50%,-50%) rotate(45deg)}
+.stick.free .sd2{transform:translate(-50%,-50%) rotate(-45deg)}
+
+/* ---------- touchpad relativ ---------- */
+.tpad{position:absolute;inset:0;border-radius:14px;background:var(--panel2);border:1px solid var(--line);overflow:hidden}
+.tgrid{position:absolute;inset:0;background-image:radial-gradient(circle,var(--muted) 1.3px,transparent 1.6px);background-size:20px 20px;opacity:.38}
+.tpad .tarr{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;fill:var(--accent);opacity:.55}
+.tdot{position:absolute;left:0;top:0;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:2px solid var(--accent);background:rgba(255,255,255,.07);opacity:0;transition:opacity .12s;pointer-events:none}
+.ctl.on .tpad{border-color:var(--accent)}
+.ctl.on .tdot{opacity:1}
+
+/* ---------- înclinare: bule ---------- */
+.bub{position:absolute;inset:0}
+.bub .btube{position:absolute;border-radius:999px;border:1.5px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(0,0,0,.2)),var(--panel2);box-shadow:inset 0 3px 8px rgba(0,0,0,.45)}
+.bub.h .btube{left:2%;right:2%;top:50%;height:calc(var(--kn,56px)*.6 + 20px);transform:translateY(-50%)}
+.bub.v .btube{top:2%;bottom:2%;left:50%;width:calc(var(--kn,56px)*.6 + 20px);transform:translateX(-50%)}
+.bub .bm{position:absolute;left:50%;top:50%;background:var(--muted);opacity:.65}
+.bub.h .bm{width:2px;height:calc(var(--kn,56px)*.6 + 8px);transform:translate(-1px,-50%)}
+.bub.v .bm{height:2px;width:calc(var(--kn,56px)*.6 + 8px);transform:translate(-50%,-1px)}
+.bub .bbub{
+  position:absolute;left:50%;top:50%;width:calc(var(--kn,56px)*.6);height:calc(var(--kn,56px)*.6);border-radius:50%;transform:translate(-50%,-50%);
+  background:radial-gradient(circle at 36% 30%,#fff,var(--accent) 62%);box-shadow:0 2px 6px rgba(0,0,0,.45);
+}
+
+/* ---------- gamepad și tastatură: afișaj ---------- */
+.gp{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.gp .gring{position:relative;flex:none;width:var(--gs,120px);height:var(--gs,120px);border-radius:50%;border:1.5px solid var(--line);background:var(--panel2)}
+.gp .gl{position:absolute;display:block;background:var(--line)}
+.gp .gl.hx{left:8%;right:8%;top:50%;height:1.5px;transform:translateY(-50%)}
+.gp .gl.hy{top:8%;bottom:8%;left:50%;width:1.5px;transform:translateX(-50%)}
+.gp .gl.act{background:var(--accent)}
+.gp .gk{position:absolute;left:50%;top:50%;width:30%;height:30%;border-radius:50%;transform:translate(-50%,-50%);background:var(--accent);box-shadow:0 3px 8px rgba(0,0,0,.45)}
+.gp .gt{height:18px;max-width:100%;color:var(--muted);font-size:12px;line-height:18px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kb{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:10px}
+.kc{min-width:52px;height:52px;padding:0 10px;display:grid;place-items:center;border-radius:12px;border:1px solid var(--line);background:var(--panel2);font-weight:700;font-size:20px;box-shadow:0 3px 0 var(--line)}
+.kc.on{background:var(--accent);color:var(--ink);border-color:var(--accent);transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.kb .kt{flex:0 0 100%;text-align:center;color:var(--muted);font-size:12px}
+
+/* ---------- mesaj scurt în scenă ---------- */
+#notice{position:absolute;left:50%;top:52px;transform:translateX(-50%);z-index:6;width:max-content;max-width:calc(100% - 24px);background:var(--panel);border:1px solid var(--accent);color:var(--text);padding:8px 14px;border-radius:14px;font-size:13px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+
+/* ---------- portret: discul sus, comenzile jos ---------- */
+@media (max-aspect-ratio:1/1){
+  #main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) clamp(190px,30dvh,272px);grid-template-areas:"S S" "L R"}
+  .hint{display:none}
+}
+/* ---------- peisaj pe telefon: contoarele urcă în bara de sus ---------- */
+@media (min-aspect-ratio:1/1) and (max-height:520px){
+  #app{gap:6px;padding-top:max(6px,env(safe-area-inset-top));padding-bottom:max(6px,env(safe-area-inset-bottom))}
+  #bar{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"brand hud actions";gap:8px}
+  .bt small{display:none}
+  .ctr{padding:4px 5px 5px}
+  .ctr .lbl{font-size:11px}
+  .lamp{margin-right:4px}
+  .ctr .val{font-size:clamp(12.5px,2.2vw,19px);padding:1px 6px}
+  .card{padding:12px 14px 10px}
+  .card h1{font-size:18px}
+  .zone{padding:8px 8px 6px;gap:4px}
+}
+@media (min-aspect-ratio:1/1) and (max-height:520px) and (max-width:860px){
+  .bt{display:none}
+  .tbtn{padding:8px 6px;font-size:13px}
+  .themeBtn{margin-left:2px}
+  .ctlBtn{margin-left:2px}
+  .sndBtn{margin-right:2px}
+}
+@media (min-aspect-ratio:1/1) and (max-height:520px) and (max-width:620px){
+  .logo{display:none}
+  .tbtn{padding:8px 4px}
+}
+
+/* ---------- ferestre ---------- */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(2,6,14,.64);display:grid;place-items:center;padding:12px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.sheet{
+  width:min(580px,100%);max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;user-select:text;-webkit-user-select:text;
+  background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px 18px 18px;box-shadow:0 22px 64px rgba(0,0,0,.55);
+}
+.shead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
+.sheet h2{margin:0;font-size:20px;font-weight:700}
+.sheet h3{margin:20px 0 6px;font-size:15px;font-weight:700}
+.sheet p,.sheet li{color:var(--text);font-size:14.5px}
+.sheet p{margin:7px 0}
+.sheet ul{margin:6px 0;padding-left:20px}
+.sheet li{margin:5px 0}
+.sheet .note{color:var(--muted);font-size:13px}
+.sheet .srcs{list-style:none;padding:0;margin:6px 0}
+.sheet .srcs li{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:9px 0;border-top:1px solid var(--line)}
+.sheet .srcs li:first-child{border-top:0}
+.srcs .st{min-width:0}
+.srcs .st a{overflow-wrap:anywhere}
+.srcs small{display:block;margin-top:2px;color:var(--muted);font-size:12.5px}
+.cp{appearance:none;flex:none;min-height:36px;padding:6px 13px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--text);font-size:13px;font-weight:600;cursor:pointer}
+.cp:hover,.cp:focus-visible{border-color:var(--accent)}
+.cp.done{color:var(--accent);border-color:var(--accent)}
+.srcfb{margin:8px 0 2px;padding:10px 12px;border:1px solid var(--accent);border-radius:12px;background:var(--panel2)}
+.srcfb p{margin:0 0 8px;font-size:13.5px}
+.srcfb input{width:100%;box-sizing:border-box;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit;font-size:12.5px}
+.x{appearance:none;border:0;background:transparent;color:var(--muted);width:40px;height:40px;border-radius:50%;font-size:18px;cursor:pointer;flex:none}
+.x:hover{background:var(--panel2);color:var(--text)}
+.btn{appearance:none;border:1px solid var(--line);background:transparent;color:var(--text);border-radius:12px;padding:10px 16px;font-weight:650;min-height:44px;cursor:pointer;font-size:15px}
+.btn:hover{border-color:var(--accent)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--ink)}
+.btn.big{font-size:19px;padding:12px 38px;border-radius:14px}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btnrow .btn{flex:1 1 auto}
+.fld{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;min-height:44px}
+.fld label,.fld>span{font-size:14.5px}
+.fld output{color:var(--muted);font-size:13.5px;font-variant-numeric:tabular-nums}
+.fld.dim>span{color:var(--muted)}
+.fld.dim .seg{opacity:.55}
+input[type=range]{width:100%;accent-color:var(--accent);margin:2px 0 6px;height:30px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:var(--panel2);flex-wrap:wrap}
+.seg button{appearance:none;border:0;background:transparent;padding:9px 12px;font-size:13.5px;font-weight:600;color:var(--text);cursor:pointer;min-height:40px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--ink)}
+#segLevel,#segBarem{display:flex;width:100%}
+#segLevel button,#segBarem button{flex:1}
+.sw2{position:relative;display:inline-block;width:46px;height:28px;flex:none}
+.sw2 input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1}
+.sw2 i{position:absolute;inset:0;border-radius:999px;background:var(--panel2);border:1px solid var(--line);transition:background .15s}
+.sw2 i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--muted);transition:transform .15s,background .15s}
+.sw2 input:checked+i{background:var(--accent);border-color:var(--accent)}
+.sw2 input:checked+i::after{transform:translateX(18px);background:var(--ink)}
+.sw2 input:focus-visible+i{outline:2px solid var(--accent);outline-offset:2px}
+.num{width:92px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:15px;text-align:right;font-variant-numeric:tabular-nums}
+
+/* rezultat */
+.res{text-align:center}
+.rbadge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;font-weight:700;font-size:14px;border:1.5px solid currentColor}
+.rbadge.ok{color:var(--good)}
+.rbadge.no{color:var(--bad)}
+.res h2{margin:10px 0 0}
+.rscore{margin:6px 0 2px;display:flex;align-items:baseline;justify-content:center;gap:8px}
+.rscore b{font-size:68px;line-height:1;font-weight:750}
+.rscore small{color:var(--muted);font-size:15px}
+.rsub{color:var(--muted)!important}
+.rlist{list-style:none;padding:0!important;margin:12px 0 4px!important;text-align:left}
+.rlist li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:10px 0;border-top:1px solid var(--line);align-items:center}
+.rlist .rk{font-weight:650}
+.rlist .rv{color:var(--muted);font-size:13.5px;font-variant-numeric:tabular-nums}
+.rlist .ri{grid-row:1/3;grid-column:2;font-weight:700;font-size:13.5px;white-space:nowrap}
+.ri.ok{color:var(--good)}
+.ri.no{color:var(--bad)}
+
+/* istoric */
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 6px}
+.tile{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.tile span{display:block;color:var(--muted);font-size:12px}
+.tile b{font-size:24px;font-weight:700}
+.chartbox{position:relative;margin:8px 0 2px}
+.chartbox svg{display:block;width:100%;height:auto;overflow:visible}
+.ch-grid{stroke:var(--line);stroke-width:1}
+.ch-base{stroke:var(--muted);stroke-width:1;opacity:.6}
+.ch-lab{fill:var(--muted);font-size:9.5px}
+.ch-val{fill:var(--text);font-size:10.5px;font-weight:700;text-anchor:middle;pointer-events:none}
+.ch-bar{fill:var(--accent);stroke:var(--accent);stroke-width:1.5;pointer-events:none}
+.ch-bar.miss{fill-opacity:.22}
+.ch-hit{fill:transparent;cursor:pointer}
+.ch-hit:hover+.ch-bar,.ch-hit:focus+.ch-bar{stroke:var(--text)}
+.ch-hit:focus{outline:none}
+.tip{position:absolute;z-index:3;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:12.5px;box-shadow:0 8px 24px rgba(0,0,0,.4);white-space:nowrap;transform:translate(-50%,-100%)}
+.tip b{display:block;font-size:15px}
+.tip span{color:var(--muted)}
+.hrows{margin-top:8px}
+.hrow{display:grid;grid-template-columns:76px minmax(0,1fr) auto auto;gap:2px 10px;padding:8px 0;border-top:1px solid var(--line);align-items:center;font-size:13px}
+.hrow .hs{font-size:19px;font-weight:700}
+.hrow .hs small{display:block;font-size:11.5px;font-weight:700;white-space:nowrap}
+.hrow .hm{min-width:0;color:var(--muted)}
+.hrow .hm b{display:block;color:var(--text);font-weight:600}
+.hrow .hc,.hrow .ht{text-align:right;font-variant-numeric:tabular-nums}
+.hrow .hc{color:var(--muted)}
+.empty{color:var(--muted);text-align:center;padding:22px 6px}
+
+@media (max-aspect-ratio:1/1) and (max-height:640px){
+  #startHint{display:none}
+  .card{padding:12px 14px 8px}
+  .card h1{font-size:18px;margin-bottom:2px}
+  .card p{margin:3px 0;font-size:13px}
+  .card .btn{margin:6px 0 2px}
+  .btn.big{font-size:17px;padding:8px 30px;min-height:40px}
+  .linkbtn{font-size:13px;padding:3px 2px}
+}
+@media (min-aspect-ratio:1/1) and (max-height:380px){#startHint{display:none}.card .btn{margin:6px 0 2px}.card p{font-size:12.5px;margin:3px 0}.btn.big{padding:9px 30px;min-height:40px;font-size:17px}.linkbtn{font-size:13px;padding:3px 2px}}
+@media (max-width:460px){.bt small{display:none}}
+@media (max-width:390px){.tbtn{padding:8px 6px}}
+@media (max-width:360px){.ctr .lbl{font-size:10.5px}.lamp{margin-right:4px}}
+@media (max-width:340px){.bt{display:none}.ctr .val{font-size:13.5px;padding:2px 4px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<noscript>Simulatorul are nevoie de JavaScript.</noscript>
+
+<div id="app">
+  <header id="bar">
+    <div class="brand">
+      <svg class="logo" viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0 0 a2 2 0 0 1 4 0 a4 4 0 0 1 -8 0 a6 6 0 0 1 12 0 a8 8 0 0 1 -16 0 a10 10 0 0 1 20 0"/></svg>
+      <div class="bt"><b>Test Lahy</b><small>simulator de antrenament</small></div>
+    </div>
+    <div class="actions">
+      <button class="sndBtn" id="btnSound" type="button" aria-label="Oprește sunetul" title="Oprește sunetul"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.6L12 18.5v-13L7.6 9.5H4z"/><path d="M15.4 9.2a4.2 4.2 0 0 1 0 5.6"/><path d="M18.2 6.6a8 8 0 0 1 0 10.8"/></svg></button>
+      <button class="tbtn" id="btnHistory" type="button">Istoric</button>
+      <button class="tbtn" id="btnSettings" type="button">Setări</button>
+      <button class="tbtn" id="btnInfo" type="button">Info</button>
+      <button class="ctlBtn" id="btnCtl" type="button" aria-label="Alege tipul de control" aria-haspopup="true" aria-expanded="false"><span class="ic" id="ctlIc"></span><span class="cn" id="ctlName"></span><span class="car" aria-hidden="true">▾</span></button>
+      <button class="themeBtn" id="btnTheme" type="button" aria-label="Alege tema de culori" aria-haspopup="true" aria-expanded="false"><span></span></button>
+      <div class="menu" id="themeMenu" role="menu" aria-label="Teme" hidden></div>
+      <div class="menu wide" id="ctlMenu" role="menu" aria-label="Tip de control" hidden></div>
+    </div>
+    <div id="hud">
+      <div class="ctr"><span class="lbl"><span class="lt">Timp</span></span><span class="val" id="vTime">00:00,0</span></div>
+      <div class="ctr" id="ctrHits"><span class="lbl"><i class="lamp" id="lamp"></i><span class="lt">Atingeri</span></span><span class="val" id="vHits">0</span></div>
+      <div class="ctr"><span class="lbl"><span class="lt">În contact</span></span><span class="val" id="vCT">0,00 s</span></div>
+      <div class="ctr"><span class="lbl"><span class="lt">Progres</span></span><span class="val" id="vProg">0%</span></div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="zone" id="zoneL" aria-label="Comanda mâinii stângi">
+      <div class="zhead"><b>Mâna stângă</b><span id="tagL"></span></div>
+      <div class="ctl" id="ctlL"></div>
+      <div class="zfoot"><span id="rdL"></span><span class="hint" id="hintL"></span></div>
+    </section>
+
+    <section id="stage">
+      <canvas id="cv" aria-label="Discul cu cărarea în spirală"></canvas>
+      <div id="stageBtns"><button class="mini" id="btnRestart" type="button" hidden>Reia</button><button class="mini" id="btnCalib" type="button" hidden>Calibrează</button></div>
+      <div id="notice" role="status" hidden></div>
+      <div id="banner" hidden>Mișcă o comandă ca să pornească cronometrul</div>
+      <div class="card" id="startCard">
+        <h1>Gata de start?</h1>
+        <p id="startSummary"></p>
+        <button class="btn primary big" id="btnStart" type="button">Start</button>
+        <p class="small" id="startHint"></p>
+        <div class="links"><button class="linkbtn" id="btnCtl2" type="button">Control: <span id="ctlName2"></span> ▾</button>
+        <button class="linkbtn" id="btnHow" type="button">Cum se folosește</button></div>
+      </div>
+    </section>
+
+    <section class="zone" id="zoneR" aria-label="Comanda mâinii drepte">
+      <div class="zhead"><b>Mâna dreaptă</b><span id="tagR"></span></div>
+      <div class="ctl" id="ctlR"></div>
+      <div class="zfoot"><span id="rdR"></span><span class="hint" id="hintR"></span></div>
+    </section>
+  </main>
+</div>
+
+<!-- ============ Rezultat ============ -->
+<div class="modal" id="mResult" hidden>
+  <div class="sheet res" role="dialog" aria-modal="true" aria-labelledby="rTitle">
+    <span class="rbadge ok" id="rBadge"></span>
+    <h2 id="rTitle">Ai ajuns la capăt</h2>
+    <div class="rscore"><b id="rScore">0</b><small>din 100</small></div>
+    <p class="rsub" id="rSub"></p>
+    <ul class="rlist" id="rList"></ul>
+    <p class="note" id="rNote"></p>
+    <div class="btnrow">
+      <button class="btn primary" id="rAgain" type="button">Încă o încercare</button>
+      <button class="btn" id="rSettings" type="button">Setări</button>
+      <button class="btn" data-close type="button">Închide</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Setări ============ -->
+<div class="modal" id="mSettings" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="tSet">
+    <div class="shead"><h2 id="tSet">Setări</h2><button class="x" data-close type="button" aria-label="Închide">✕</button></div>
+
+    <h3>Dificultate</h3>
+    <div class="seg" id="segLevel" data-seg="level">
+      <button type="button" data-v="easy">Ușor</button><button type="button" data-v="normal">Normal</button><button type="button" data-v="hard">Greu</button><button type="button" data-v="expert">Expert</button>
+    </div>
+    <div class="fld"><label for="inW">Lățimea cărării</label><output id="oW"></output></div>
+    <input id="inW" type="range" min="5.5" max="14" step="0.5">
+    <p class="note" id="nW"></p>
+    <div class="fld"><label for="inT">Număr de spire</label><output id="oT"></output></div>
+    <input id="inT" type="range" min="2" max="7" step="0.5">
+    <div class="fld"><span>Traseu</span>
+      <div class="seg" data-seg="toCentre"><button type="button" data-v="1">Spre centru</button><button type="button" data-v="0">Spre margine</button></div></div>
+    <div class="fld"><span>Sensul spiralei</span>
+      <div class="seg" data-seg="cw"><button type="button" data-v="1">Orar</button><button type="button" data-v="0">Antiorar</button></div></div>
+
+    <h3>Comenzi</h3>
+    <div class="fld"><span>Tip de control</span><button class="btn" id="btnPickCtl" type="button"><span id="pickName">Manivele</span> ▾</button></div>
+    <p class="note">Tipul se poate schimba și din butonul derulant „Control” de sus, de lângă butonul rotund de teme.</p>
+    <div class="fld" id="rowStickFree"><span>Joystick liber (toate direcțiile)</span><label class="sw2"><input type="checkbox" data-sw="stickFree"><i></i></label></div>
+    <p class="note" id="nStickFree"></p>
+    <div class="fld"><label for="inS">Sensibilitate</label><output id="oS"></output></div>
+    <input id="inS" type="range" min="1" max="10" step="1">
+    <div class="fld" id="rowLeftAxis"><span>Mâna stângă mișcă</span>
+      <div class="seg" data-seg="leftAxis"><button type="button" data-v="x">Stânga–dreapta</button><button type="button" data-v="y">Sus–jos</button></div></div>
+    <div class="fld"><span>Inversează stânga–dreapta</span><label class="sw2"><input type="checkbox" data-sw="invX"><i></i></label></div>
+    <div class="fld"><span>Inversează sus–jos</span><label class="sw2"><input type="checkbox" data-sw="invY"><i></i></label></div>
+    <p class="note">Inversarea se aplică comenzilor de pe ecran și înclinării. Tastatura și gamepadul merg mereu natural.</p>
+
+    <h3>Ajutoare</h3>
+    <div class="fld"><span>Linie de ghidaj pe traseu</span><label class="sw2"><input type="checkbox" data-sw="guide"><i></i></label></div>
+    <div class="fld"><label for="inZ">Zoom pe cui</label><output id="oZ"></output></div>
+    <input id="inZ" type="range" min="1" max="3" step="0.25">
+
+    <h3>Semnale</h3>
+    <div class="fld"><span>Sunet (la atingere și la final)</span><label class="sw2"><input type="checkbox" data-sw="sound"><i></i></label></div>
+    <div class="fld"><span>Vibrație la atingere</span><label class="sw2"><input type="checkbox" data-sw="vibe"><i></i></label></div>
+
+    <h3>Barem</h3>
+    <div class="seg" id="segBarem" data-seg="barem">
+      <button type="button" data-v="est">Estimat</button><button type="button" data-v="es">Spania</button><button type="button" data-v="strict">Strict</button><button type="button" data-v="custom">Propriu</button>
+    </div>
+    <p class="note" id="nBarem"></p>
+    <div id="baremFields">
+      <div class="fld"><label for="inMC">Atingeri maxime</label><input id="inMC" class="num" type="number" inputmode="numeric" min="0" max="99" step="1"></div>
+      <div class="fld"><label for="inMT">Timp maxim în contact (secunde)</label><input id="inMT" class="num" type="number" inputmode="decimal" min="0" max="60" step="0.5"></div>
+      <div class="fld"><label for="inMD">Timp maxim total (secunde)</label><input id="inMD" class="num" type="number" inputmode="numeric" min="10" max="600" step="5"></div>
+    </div>
+    <button class="btn" id="btnBaremReset" type="button">Revino la baremul estimat</button>
+
+    <h3>Altele</h3>
+    <div class="btnrow">
+      <button class="btn" id="btnFull" type="button">Ecran complet</button>
+      <button class="btn" id="btnClear" type="button">Șterge istoricul</button>
+    </div>
+    <div class="btnrow"><button class="btn primary" data-close type="button">Gata</button></div>
+  </div>
+</div>
+
+<!-- ============ Info ============ -->
+<div class="modal" id="mInfo" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="tInfo">
+    <div class="shead"><h2 id="tInfo">Informații</h2><button class="x" data-close type="button" aria-label="Închide">✕</button></div>
+
+    <h3>Ce este</h3>
+    <p>Un simulator pentru testul de coordonare bimanuală de la evaluarea psihologică a șoferilor profesioniști. Pe aparatul real, un ax metalic (cuiul) se duce cu două manete printr-o cărare îngustă în spirală, de la margine spre centru, fără să atingi marginile. Fiecare atingere închide un circuit și este numărată și cronometrată.</p>
+    <p>Testul pleacă de la psihotehnicianul francez J.-M. Lahy („testul strungarului”). În manualele românești apare ca „proba de coordonare și disociere manuală Lahy”. În germană, aparatele de acest fel se numesc <i>Zweihandprüfer</i> (un cadru ca de strung, cu două manivele pentru cele două axe și un creion care urmărește o figură desenată), iar în engleză <i>two-hand coordination test</i>. Variantele moderne pe calculator, ca Vienna Test System 2HAND, folosesc două joystick-uri sau două butoane rotative.</p>
+    <p class="note">Nu este testul oficial. Forma exactă a traseului și baremul real din România nu sunt publice, așa că scorul de aici este orientativ.</p>
+
+    <h3>Cum se folosește</h3>
+    <ul>
+      <li>Apasă <b>Start</b>. Cronometrul pornește la prima mișcare și se oprește când cuiul ajunge la capătul spiralei.</li>
+      <li>Mâna stângă mișcă cuiul pe orizontală, mâna dreaptă pe verticală (le poți schimba din Setări). Spirala o urmezi doar dacă folosești ambele mâini în același timp.</li>
+      <li>Alege tipul de control din butonul derulant „Control” de sus, de lângă butonul rotund de teme (vezi mai jos). Alegerea se ține minte.</li>
+      <li><b>Telefon:</b> câte un deget mare pe fiecare comandă. Pe telefon merge mai bine ținut culcat, în peisaj.</li>
+      <li><b>Laptop:</b> A și D mișcă stânga–dreapta, W și S (sau săgețile) sus–jos. Ține apăsat ca să accelerezi, apasă scurt pentru pași mici. Shift = mișcare fină. R = reia. Tastatura și gamepadul merg oricând, oricare ar fi tipul ales.</li>
+      <li>Marginea atinsă înseamnă lampă roșie, bâzâit și vibrație. Se numără atingerile și timpul petrecut în contact.</li>
+      <li><b>Sunetul</b> îl oprești sau îl pornești din difuzorul rotund din bara de sus, chiar înainte de „Istoric”. Roșu înseamnă oprit. Alegerea se ține minte. Vibrația se oprește din Setări.</li>
+    </ul>
+
+    <h3>Tipuri de control</h3>
+    <ul>
+      <li><b>Manivele</b>: ca la aparatul real. Învârți în cerc câte o manivelă, în sensul acelor de ceasornic: dreapta, respectiv sus.</li>
+      <li><b>Manete</b>: glisezi degetul pe fiecare zonă, ca pe un cursor. O cursă lungă se face din mai multe mișcări.</li>
+      <li><b>Joystick-uri virtuale</b>: pui degetul pe zonă și împingi, în orice direcție: stânga, dreapta, sus, jos și pe diagonală. Cu cât împingi mai tare, cu atât cuiul merge mai repede. Ridici degetul și joystickul revine la centru, iar cuiul se oprește. Poți folosi un singur joystick sau pe amândouă, iar mișcările se adună. Din Setări, comutatorul „Joystick liber” îl oprești: atunci fiecare mână mișcă un singur ax, ca la testul real. Seamănă cu comenzile din testul 2HAND.</li>
+      <li><b>Touchpad relativ</b>: tragi cu degetul pe zonă, ca pe touchpadul unui laptop. Fără mânere desenate.</li>
+      <li><b>Înclinare telefon</b>: înclini telefonul și cuiul se duce spre partea mai coborâtă. Poziția de la Start (sau de la butonul Calibrează) este „orizontala”. Merge cel mai bine cu telefonul ținut aproape orizontal sau ușor înclinat spre tine, nu vertical. Nu antrenează separarea mâinilor, deci e doar de încălzire. Are nevoie de senzor și de acordul browserului.</li>
+      <li><b>Gamepad</b>: manetele analogice, stânga pentru mâna stângă, dreapta pentru mâna dreaptă. Butonul A pornește, B reia.</li>
+      <li><b>Tastatură</b>: ecranul arată tastele pe care le apeși.</li>
+    </ul>
+    <p class="note">Dacă browserul sau mediul în care deschizi fișierul blochează gamepadul ori senzorul de înclinare, opțiunea apare gri, cu motivul scris dedesubt.</p>
+
+    <h3>Barem și scor</h3>
+    <ul>
+      <li><b>Scorul</b> (0–100): 40% atingeri, 40% timp în contact, 20% viteză. 50 de puncte înseamnă exact la limita baremului. „În barem” înseamnă că ai respectat toate limitele active.</li>
+      <li>Baremul oficial din România nu este public. Ghidurile psihologilor de transport cer cel puțin 5 probe, dar nu dau praguri pentru testul Lahy. De aceea presetările sunt estimări.</li>
+      <li><b>Estimat</b>: 10 atingeri, 3 s în contact, 120 s total. <b>Strict</b>: 5 atingeri, 1,5 s, 90 s (estimare proprie, pentru antrenament cu marjă). <b>Propriu</b>: pui tu limitele.</li>
+      <li><b>Spania</b>: protocolul oficial spaniol (Ministerul Sănătății și DGT, 2022) pune pragul probei de coordonare bimanuală la percentila 20 sau la eroare sub 20%. Aici înseamnă: cuiul în atingere sub 20% din timpul total. Este alt test, cu traseu care avansează singur, deci doar orientativ.</li>
+      <li>Portugalia cere pentru grupa 2 (camion și autobuz) percentile, de exemplu peste percentila 16 la toate probele și peste 25 la majoritatea, fără cifre brute. Nu se pot traduce într-un barem de aici.</li>
+    </ul>
+
+    <h3>Idei de utilizare</h3>
+    <ul>
+      <li>Fă 5 minute pe zi, câte 3 încercări la rând, și urmărește media în Istoric.</li>
+      <li>Urcă nivelul abia după ce faci Normal fără atingeri de câteva ori la rând.</li>
+      <li>Încearcă cu linia de ghidaj aprinsă, apoi fără ea.</li>
+      <li>Schimbă sensul spiralei și traseul spre margine, ca să nu memorezi doar o formă.</li>
+      <li>Schimbă mâinile (Setări) ca să antrenezi mâna mai slabă.</li>
+      <li>Inversează stânga–dreapta sau sus–jos din Setări: testele moderne au și forme cu comenzi inversate, care te obligă să te reorientezi.</li>
+      <li>Alternează tipurile de control: manivelele seamănă cu aparatul vechi, joystick-urile cu testul de pe calculator.</li>
+      <li>Joystick-urile libere sunt mai ușoare decât testul real, fiindcă un deget poate duce cuiul oriunde. Ca să-l antrenezi mai aproape de real, oprește „Joystick liber” din Setări: un ax pe fiecare mână.</li>
+      <li>Pe telefon, dacă cărarea e prea îngustă, folosește Zoom pe cui.</li>
+      <li>Ritmul constant bate viteza maximă: când te grăbești, atingerile cresc.</li>
+    </ul>
+
+    <h3>Surse</h3>
+    <ul class="srcs">
+      <li><span class="st"><a href="https://www.dgt.es/nuestros-servicios/para-colaboradores-y-empresas/centro-de-reconocimiento-de-conductores/" target="_blank" rel="noopener noreferrer" data-ext>Protocolul spaniol pentru centrele de evaluare a șoferilor, 2022</a><small>dgt.es, de pe pagină descarci PDF-ul (20 MB)</small></span><button class="cp" type="button" data-copy aria-label="Copiază linkul: protocolul spaniol">Copiază</button></li>
+      <li><span class="st"><a href="https://www.imt-ip.pt/sites/IMTT/Portugues/Condutores/ExamePsicologico/Paginas/Avaliacoespsicologicascompetenciapsicologosprofissao.aspx" target="_blank" rel="noopener noreferrer" data-ext>IMT Portugalia, evaluarea psihologică a șoferilor</a><small>imt-ip.pt</small></span><button class="cp" type="button" data-copy aria-label="Copiază linkul: IMT Portugalia">Copiază</button></li>
+      <li><span class="st"><a href="https://www.fernuni-hagen.de/psychologie/forschung/schaufenster/zweihandpruefer.shtml" target="_blank" rel="noopener noreferrer" data-ext>Zweihandprüfer, FernUniversität Hagen</a><small>fernuni-hagen.de</small></span><button class="cp" type="button" data-copy aria-label="Copiază linkul: Zweihandprüfer">Copiază</button></li>
+      <li><span class="st"><a href="https://marketplace.schuhfried.com/2HAND" target="_blank" rel="noopener noreferrer" data-ext>Vienna Test System, testul 2HAND</a><small>marketplace.schuhfried.com</small></span><button class="cp" type="button" data-copy aria-label="Copiază linkul: testul 2HAND">Copiază</button></li>
+    </ul>
+    <div class="srcfb" id="srcFb" hidden>
+      <p id="srcFbMsg" role="status"></p>
+      <input id="srcFbUrl" type="text" readonly spellcheck="false" aria-label="Adresa linkului">
+    </div>
+    <div class="btnrow"><button class="btn primary" data-close type="button">Am înțeles</button></div>
+  </div>
+</div>
+
+<!-- ============ Istoric ============ -->
+<div class="modal" id="mHist" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="tHist">
+    <div class="shead"><h2 id="tHist">Istoric</h2><button class="x" data-close type="button" aria-label="Închide">✕</button></div>
+    <div id="hBody"></div>
+    <div class="btnrow"><button class="btn primary" data-close type="button">Închide</button></div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ======================= utilitare ======================= */
+const $=(s,r)=>(r||document).querySelector(s);
+const $$=(s,r)=>Array.from((r||document).querySelectorAll(s));
+const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
+const lerp=(a,b,t)=>a+(b-a)*t;
+const TAU=Math.PI*2;
+const f1=n=>n.toFixed(1).replace('.',',');
+const hitsTxt=n=>n===1?'1 atingere':n+' atingeri';
+const f2=n=>n.toFixed(2).replace('.',',');
+const pad2=n=>String(n).padStart(2,'0');
+const store={
+  get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+};
+function fmtTime(t){
+  const tn=Math.floor(Math.max(0,t)*10), m=Math.floor(tn/600), s=(tn%600)/10;
+  return pad2(m)+':'+(s<10?'0':'')+s.toFixed(1).replace('.',',');
+}
+
+/* ======================= constante (mm) ======================= */
+const DISC_R=100;     // disc de 20 cm
+const R_OUT=87;       // raza la care începe spirala
+const PIN_D=4;        // diametrul cuiului
+const SAMPLE=0.4;     // pasul de eșantionare al traseului
+const TOUCH_EPS=0.03; // toleranța de atingere
+const DEBOUNCE=0.12;  // atingerile separate sub 0,12 s se numără ca una
+const FIN_IDX=8;      // finalul = ultimii ~3 mm de traseu
+const RANGE=94;       // cursa maximă a unei manete (±mm)
+
+const DEFAULTS={
+  slotW:9, turns:3.5, toCentre:true, cw:true,
+  ctl:'crank', sens:4, leftAxis:'x', invX:false, invY:false, stickFree:true,
+  guide:false, zoom:1, sound:true, vibe:true,
+  barem:'est', maxContacts:10, maxContactTime:3, maxTotal:120
+};
+const LEVELS={
+  easy:{name:'Ușor',slotW:11,turns:3},
+  normal:{name:'Normal',slotW:9,turns:3.5},
+  hard:{name:'Greu',slotW:7.5,turns:4.5},
+  expert:{name:'Expert',slotW:6.5,turns:5.5}
+};
+
+/* tipuri de control (ordinea din meniu) */
+const CTL={
+  crank:{name:'Manivele',short:'Manivele',desc:'Ca la aparatul real: câte o manivelă pentru fiecare mână.',sum:'manivele'},
+  lever:{name:'Manete',short:'Manete',desc:'Glisezi degetul pe fiecare zonă, ca pe un cursor.',sum:'manete liniare'},
+  stick:{name:'Joystick-uri virtuale',
+    get short(){return settings.stickFree?'Joystick liber':'Joystick-uri';},
+    get desc(){return settings.stickFree
+      ?'Împingi în orice direcție, și pe diagonală: cu cât mai tare, cu atât cuiul merge mai repede. Revin la centru.'
+      :'Câte un joystick pe mână, fiecare pe un singur ax: cu cât împingi mai tare, cu atât cuiul merge mai repede.';},
+    get sum(){return settings.stickFree?'joystick-uri libere, în toate direcțiile':'joystick-uri virtuale, un ax pe mână';}},
+  pad:{name:'Touchpad relativ',short:'Touchpad',desc:'Tragi cu degetul pe fiecare zonă, ca pe touchpadul unui laptop.',sum:'touchpad relativ'},
+  tilt:{name:'Înclinare telefon',short:'Înclinare',desc:'Înclini telefonul ca pe o placă cu bilă. Nu antrenează separarea mâinilor.',sum:'înclinarea telefonului'},
+  gamepad:{name:'Gamepad',short:'Gamepad',desc:'Manetele analogice: stânga pentru mâna stângă, dreapta pentru dreapta.',sum:'gamepad'},
+  keys:{name:'Tastatură',short:'Tastatură',desc:'A / D și W / S pentru mâna stângă, săgeți pentru dreapta.',sum:'tastatură'}
+};
+const CTL_ORDER=['crank','lever','stick','pad','tilt','gamepad','keys'];
+const POINTER_CTL=new Set(['crank','lever','stick','pad']);
+const CTL_ICON={
+  crank:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="1.8"/><path d="M12 12l5.2-4.6"/><circle cx="17.4" cy="7.4" r="1.7"/>',
+  lever:'<rect x="3" y="9.5" width="18" height="5" rx="2.5"/><rect x="8" y="6.5" width="6" height="11" rx="2"/>',
+  stick:'<rect x="3" y="15" width="18" height="5" rx="2.5"/><circle cx="12" cy="8" r="4"/><path d="M12 12v3"/>',
+  pad:'<rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="12" cy="12" r="2.4"/>',
+  tilt:'<g transform="rotate(-18 12 12)"><rect x="7" y="3" width="10" height="18" rx="2.2"/><path d="M11 18h2"/></g>',
+  gamepad:'<path d="M7 8h10a4 4 0 0 1 4 4.2l-.6 3.2a2.2 2.2 0 0 1-4 .8L15 15H9l-1.4 1.2a2.2 2.2 0 0 1-4-.8L3 12.2A4 4 0 0 1 7 8z"/><path d="M8.5 10.5v3M7 12h3"/><circle cx="16" cy="11.5" r=".7"/>',
+  keys:'<rect x="3.5" y="6" width="17" height="12" rx="2.5"/><path d="M7 10h.01M10 10h.01M13 10h.01M16 10h.01M8 14h8"/>'
+};
+function iconSVG(id){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+CTL_ICON[id]+'</svg>';}
+
+/* barem: estimat, Spania, strict (c = atingeri, t = secunde în contact, tp = % din timp în contact, d = secunde total) */
+const BAREM={
+  est:{name:'Estimat',c:10,t:3,tp:null,d:120},
+  es:{name:'Spania',c:null,t:null,tp:20,d:null},
+  strict:{name:'Strict',c:5,t:1.5,tp:null,d:90},
+  custom:{name:'Propriu'}
+};
+
+/* ======================= setări ======================= */
+const stored=store.get('lahy.settings.v1',{});
+const settings=Object.assign({},DEFAULTS,(stored&&typeof stored==='object')?stored:{});
+if(stored&&typeof stored==='object'&&!stored.barem){
+  // setări vechi: dacă limitele fuseseră schimbate, rămân ca barem propriu
+  const same=(stored.maxContacts==null||stored.maxContacts===DEFAULTS.maxContacts)&&(stored.maxContactTime==null||stored.maxContactTime===DEFAULTS.maxContactTime)&&(stored.maxTotal==null||stored.maxTotal===DEFAULTS.maxTotal);
+  settings.barem=same?'est':'custom';
+}
+function num(v,d,a,b){v=+v;return isFinite(v)?clamp(v,a,b):d;}
+function rInFor(w){return Math.max(9,w/2+3.5);}
+function maxTurnsFor(w){return Math.max(2,Math.floor(((R_OUT-rInFor(w))/(w+3.5))*2)/2);}
+function sanitize(){
+  settings.slotW=Math.round(num(settings.slotW,9,5.5,14)*2)/2;
+  settings.turns=Math.round(num(settings.turns,3.5,2,7)*2)/2;
+  settings.turns=Math.min(settings.turns,maxTurnsFor(settings.slotW));
+  settings.sens=Math.round(num(settings.sens,4,1,10));
+  settings.zoom=Math.round(num(settings.zoom,1,1,3)*4)/4;
+  settings.ctl=CTL[settings.ctl]?settings.ctl:'crank';
+  if(!BAREM[settings.barem]) settings.barem='est';
+  settings.leftAxis=settings.leftAxis==='y'?'y':'x';
+  ['toCentre','cw','guide','sound','vibe','invX','invY','stickFree'].forEach(k=>{settings[k]=!!settings[k];});
+  settings.maxContacts=Math.round(num(settings.maxContacts,10,0,99));
+  settings.maxContactTime=Math.round(num(settings.maxContactTime,3,0,60)*10)/10;
+  settings.maxTotal=Math.round(num(settings.maxTotal,120,10,600));
+}
+function save(){store.set('lahy.settings.v1',settings);}
+sanitize();
+
+/* ======================= geometria discului ======================= */
+let G=null;
+function buildGeometry(){
+  const w=settings.slotW, c=(w-PIN_D)/2, rIn=rInFor(w);
+  const turns=Math.min(settings.turns,maxTurnsFor(w));
+  const dir=settings.cw?1:-1, th0=-Math.PI/2;
+  const M=24000, px=new Float64Array(M+1), py=new Float64Array(M+1), cum=new Float64Array(M+1);
+  for(let i=0;i<=M;i++){
+    const u=i/M, th=th0+dir*TAU*turns*u, r=R_OUT-(R_OUT-rIn)*u;
+    px[i]=r*Math.cos(th); py[i]=r*Math.sin(th);
+    if(i>0) cum[i]=cum[i-1]+Math.hypot(px[i]-px[i-1],py[i]-py[i-1]);
+  }
+  const L=cum[M], n=Math.floor(L/SAMPLE)+2;
+  const X=new Float64Array(n), Y=new Float64Array(n);
+  let j=0;
+  for(let k=0;k<n;k++){
+    const s=(k===n-1)?L:Math.min(k*SAMPLE,L);
+    while(j<M-1&&cum[j+1]<s) j++;
+    const seg=cum[j+1]-cum[j]||1e-9, t=clamp((s-cum[j])/seg,0,1);
+    X[k]=px[j]+(px[j+1]-px[j])*t; Y[k]=py[j]+(py[j+1]-py[j])*t;
+  }
+  if(!settings.toCentre){X.reverse();Y.reverse();}
+  const path=new Path2D();
+  path.moveTo(X[0],Y[0]);
+  for(let k=2;k<n-1;k+=2) path.lineTo(X[k],Y[k]);
+  path.lineTo(X[n-1],Y[n-1]);
+  G={w,c,rIn,turns,dir,n,X,Y,len:L,path,trail:null,trailIdx:0};
+  return G;
+}
+const NEAR={d:0,i:0};
+function segD2(x,y,a,b){
+  const ax=G.X[a], ay=G.Y[a], bx=G.X[b]-ax, by=G.Y[b]-ay, qx=x-ax, qy=y-ay, L2=bx*bx+by*by;
+  let t=L2>0?(qx*bx+qy*by)/L2:0; t=t<0?0:(t>1?1:t);
+  const dx=qx-bx*t, dy=qy-by*t; return dx*dx+dy*dy;
+}
+function nearestInfo(x,y){
+  const X=G.X, Y=G.Y, n=G.n;
+  let bi=0, bd=1e18;
+  for(let i=0;i<n;i++){const dx=X[i]-x, dy=Y[i]-y, d=dx*dx+dy*dy; if(d<bd){bd=d;bi=i;}}
+  let best=bd;
+  if(bi>0){const d2=segD2(x,y,bi-1,bi); if(d2<best) best=d2;}
+  if(bi<n-1){const d2=segD2(x,y,bi,bi+1); if(d2<best) best=d2;}
+  NEAR.d=Math.sqrt(best); NEAR.i=bi; return NEAR.d;
+}
+function allowed(x,y){return nearestInfo(x,y)<=G.c+1e-7;}
+
+/* ======================= stare ======================= */
+const run={state:'idle',t:0,contacts:0,ct:0,touching:false,sinceEnd:9,maxIdx:0};
+const pin={x:0,y:0};
+const cam={x:0,y:0};
+const view={dpr:1,flash:0,fin:0};
+const keys=new Set();
+const keyHold={x:0,y:0,sx:0,sy:0};
+let openModalId=null, menuOpen=false;
+
+function mkHand(id,axis){
+  return {id:id,ctl:$('#ctl'+id),axis:axis,acc:0,ptr:null,ang:0,la:0,cx:0,cy:0,lx:0,ly:0,rot:null,handle:null,lastDeg:null,lastPos:null,
+    p0x:0,p0y:0,rl:0,rt:0,fx:0,fy:0,R:40,tr:30,gtr:30,lf:43,dfl:0,dfx:0,dfy:0,vx:0,vy:0,vis:0,cmd:0,tex:0,
+    knob:null,grid:null,dot:null,bub:null,gring:null,gk:null,gt:null,k1:null,k2:null,lastTr:'',lastTx:'',lastGt:''};
+}
+const hands=[mkHand('L','x'),mkHand('R','y')];
+
+/* ======================= semnale: sunet, vibrație, ecran treaz ======================= */
+let actx=null, bzGain=null;
+function audioOn(){
+  if(!settings.sound) return;
+  try{
+    if(!actx){
+      const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+      actx=new AC(); bzGain=actx.createGain(); bzGain.gain.value=0;
+      const o=actx.createOscillator(); o.type='sawtooth'; o.frequency.value=196; o.connect(bzGain); bzGain.connect(actx.destination); o.start();
+    }
+    if(actx.state==='suspended') actx.resume();
+  }catch(e){}
+}
+function setBuzz(on){
+  if(!actx||!bzGain) return;
+  try{const t=actx.currentTime; bzGain.gain.cancelScheduledValues(t); bzGain.gain.setTargetAtTime(on&&settings.sound?0.04:0,t,on?0.004:0.025);}catch(e){}
+}
+function tone(f,at,dur,vol){
+  if(!actx||!settings.sound) return;
+  try{
+    const o=actx.createOscillator(), g=actx.createGain(), t=actx.currentTime+at;
+    o.type='triangle'; o.frequency.value=f; o.connect(g); g.connect(actx.destination);
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.start(t); o.stop(t+dur+0.05);
+  }catch(e){}
+}
+function chime(ok){ if(ok){tone(660,0,0.22,0.12);tone(880,0.16,0.34,0.12);} else {tone(300,0,0.26,0.1);tone(220,0.2,0.4,0.1);} }
+function vibrate(ms){ if(settings.vibe&&navigator.vibrate){try{navigator.vibrate(ms);}catch(e){}} }
+// politica de permisiuni a paginii (iframe sau antet de server) poate opri funcții întregi; le verificăm înainte, ca să nu apară erori în consolă
+const featCache={};
+function featureAllowed(name){
+  if(name in featCache) return featCache[name];
+  let ok=true;
+  try{
+    const fp=document.permissionsPolicy||document.featurePolicy;
+    if(fp&&typeof fp.allowsFeature==='function') ok=!!fp.allowsFeature(name);
+  }catch(e){}
+  featCache[name]=ok; return ok;
+}
+let wake=null;
+async function lockScreen(){try{if('wakeLock' in navigator&&featureAllowed('screen-wake-lock')&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null;});}}catch(e){}}
+function unlockScreen(){try{if(wake) wake.release();}catch(e){} wake=null;}
+
+/* ======================= mișcarea cuiului ======================= */
+function stepAxis(ax,s){
+  const x0=pin.x, y0=pin.y;
+  const nx=ax===0?x0+s:x0, ny=ax===1?y0+s:y0;
+  if(allowed(nx,ny)){pin.x=nx;pin.y=ny;return;}
+  let lo=0, hi=1;
+  for(let k=0;k<9;k++){
+    const m=(lo+hi)/2, tx=ax===0?x0+s*m:x0, ty=ax===1?y0+s*m:y0;
+    if(allowed(tx,ty)) lo=m; else hi=m;
+  }
+  pin.x=ax===0?x0+s*lo:x0; pin.y=ax===1?y0+s*lo:y0;
+}
+function movePin(dx,dy){
+  dx=clamp(dx,-60,60); dy=clamp(dy,-60,60);
+  const n=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/0.35));
+  const sx=dx/n, sy=dy/n;
+  for(let k=0;k<n;k++){ if(sx!==0) stepAxis(0,sx); if(sy!==0) stepAxis(1,sy); }
+  afterMove();
+}
+function afterMove(){
+  nearestInfo(pin.x,pin.y);
+  const touching=NEAR.d>=G.c-TOUCH_EPS;
+  if(NEAR.i>run.maxIdx){
+    const tp=G.trail;
+    for(let i=G.trailIdx+1;i<=NEAR.i;i++) tp.lineTo(G.X[i],G.Y[i]);
+    G.trailIdx=NEAR.i; run.maxIdx=NEAR.i;
+  }
+  if(run.state==='running'){
+    if(touching&&!run.touching){
+      if(run.sinceEnd>=DEBOUNCE){run.contacts++;view.flash=1;vibrate(14);}
+      run.touching=true;
+    } else if(!touching&&run.touching){
+      run.touching=false; run.sinceEnd=0;
+    }
+  } else { run.touching=touching; }
+  setBuzz(run.touching&&run.state!=='done');
+  if(run.state==='running'&&NEAR.i>=G.n-1-FIN_IDX) finish();
+}
+
+/* ======================= scor și barem ======================= */
+// limitele active: c = atingeri, t = secunde în contact, tp = fracție din timpul total, d = secunde total (null = fără limită)
+function limits(){
+  if(settings.barem==='custom') return {c:settings.maxContacts,t:settings.maxContactTime,tp:null,d:settings.maxTotal};
+  const p=BAREM[settings.barem]||BAREM.est;
+  return {c:p.c,t:p.t,tp:p.tp==null?null:p.tp/100,d:p.d};
+}
+function baremName(){return settings.barem==='custom'?'Propriu':(BAREM[settings.barem]||BAREM.est).name;}
+// numele în mijlocul unei propoziții: cu litere mici, în afară de „Spania”
+function baremWord(b){b=b||settings.barem;return b==='es'?'Spania':(b==='custom'?'propriu':(BAREM[b]||BAREM.est).name.toLowerCase());}
+function baremNote(){
+  const L=limits(), bits=[];
+  if(L.c!=null) bits.push(L.c+(L.c===1?' atingere':' atingeri'));
+  if(L.tp!=null) bits.push('timp în contact sub '+Math.round(L.tp*100)+'% din timpul total');
+  else if(L.t!=null) bits.push(f1(L.t)+' s în contact');
+  if(L.d!=null) bits.push(L.d+' s total');
+  let s='Barem '+baremWord()+': '+bits.join(', ')+'.';
+  if(settings.barem==='es') s+=' Fără limită la atingeri și la timpul total. Estimare după pragul spaniol, alt test, deci doar orientativ.';
+  else if(settings.barem==='custom') s+=' Limitele sunt ale tale.';
+  else s+=' Estimare, nu baremul oficial.';
+  return s;
+}
+function evaluate(r){
+  const L=limits(), parts=[];
+  let okC=null, okT=null, okD=null;
+  if(L.c!=null){
+    okC=r.contacts<=L.c;
+    parts.push([0.4,clamp(1-r.contacts/(2*Math.max(1,L.c)),0,1)]);
+  }
+  if(L.tp!=null){
+    const lim=L.tp*Math.max(r.total,0.1);
+    okT=r.ct<=lim+1e-9;
+    parts.push([0.4,clamp(1-r.ct/(2*Math.max(0.1,lim)),0,1)]);
+  } else if(L.t!=null){
+    okT=r.ct<=L.t+1e-9;
+    parts.push([0.4,clamp(1-r.ct/(2*Math.max(0.1,L.t)),0,1)]);
+  }
+  if(L.d!=null){
+    okD=r.total<=L.d;
+    parts.push([0.2,clamp(1-(r.total-0.4*L.d)/(1.2*L.d),0,1)]);
+  }
+  let w=0, s=0; parts.forEach(p=>{w+=p[0];s+=p[0]*p[1];});
+  return {score:w>0?Math.round(100*s/w):0,okC:okC,okT:okT,okD:okD,pass:okC!==false&&okT!==false&&okD!==false};
+}
+function levelKey(){
+  for(const k in LEVELS){ if(LEVELS[k].slotW===settings.slotW&&LEVELS[k].turns===settings.turns) return k; }
+  return null;
+}
+function levelName(){const k=levelKey();return k?LEVELS[k].name:'Personalizat';}
+
+function finish(){
+  if(run.state!=='running') return;
+  run.state='done'; setBuzz(false); unlockScreen();
+  const res={contacts:run.contacts,ct:run.ct,total:run.t};
+  const ev=evaluate(res);
+  const hist=store.get('lahy.hist.v1',[]);
+  const lv=levelName(), bm=settings.barem;
+  const prev=hist.filter(h=>h.lv===lv&&(h.bm||'est')===bm);
+  const prevBest=prev.reduce((m,h)=>Math.max(m,h.sc),-1);
+  const entry={t:Date.now(),lv:lv,w:settings.slotW,tu:settings.turns,ctl:settings.ctl,bm:bm,cn:res.contacts,ct:+res.ct.toFixed(2),tt:+res.total.toFixed(1),sc:ev.score,ok:ev.pass?1:0};
+  if(settings.ctl==='stick') entry.sf=settings.stickFree?1:0; // joystick liber sau un ax pe mână
+  hist.push(entry);
+  while(hist.length>200) hist.shift();
+  store.set('lahy.hist.v1',hist);
+  view.fin=1; chime(ev.pass);
+  showResult(res,ev,lv,prev.length,prevBest);
+  refreshUI();
+}
+
+/* ======================= bucla principală ======================= */
+const MOVE_KEYS=new Set(['KeyA','KeyD','KeyW','KeyS','ArrowLeft','ArrowRight','ArrowUp','ArrowDown']);
+function mmPerRad(){return lerp(30,140,(settings.sens-1)/9)/TAU;}
+function leverGain(){return lerp(0.15,1.0,(settings.sens-1)/9);}
+function invSign(axis){return (axis==='x'?settings.invX:settings.invY)?-1:1;}
+function keySpeed(hold,vmax){const t=clamp(hold/0.9,0,1);return lerp(5,vmax,t*t*(3-2*t));}
+function spinFor(axis,mm){
+  if(settings.ctl!=='crank') return;
+  const h=hands.find(q=>q.axis===axis);
+  if(h) h.ang+=mm/(mmPerRad()*(axis==='x'?1:-1));
+}
+/* ---------- gamepad (protejat: unele medii interzic complet API-ul) ---------- */
+let padPrev=[false,false], padBlocked=false, padWhy='', padConn=false;
+function onPadBlocked(e){
+  padBlocked=true; padConn=false; padPrev=[false,false];
+  padWhy=String((e&&e.message)||e||'');
+  if(settings.ctl==='gamepad'){
+    setSetting('ctl','crank');
+    showNotice('Gamepadul e blocat aici de browser, am trecut la manivele.',6000);
+  }
+}
+function padList(){
+  if(padBlocked||!navigator.getGamepads) return [];
+  if(!featureAllowed('gamepad')){ onPadBlocked('gamepad oprit de politica de permisiuni a paginii'); return []; }
+  try{ return Array.from(navigator.getGamepads()||[]); }
+  catch(e){ onPadBlocked(e); return []; }
+}
+function padRead(){
+  const pads=padList();
+  for(const p of pads){
+    if(!p||!p.connected) continue;
+    padConn=true;
+    const b0=!!(p.buttons[0]&&p.buttons[0].pressed), b1=!!(p.buttons[1]&&p.buttons[1].pressed);
+    if(b0&&!padPrev[0]){ if(openModalId==='result') $('#rAgain').click(); else if(!openModalId&&run.state==='idle') startPressed(); }
+    if(b1&&!padPrev[1]&&!openModalId&&run.state!=='idle'){ resetRun('armed'); }
+    padPrev=[b0,b1];
+    return p.axes;
+  }
+  padConn=false; padPrev=[false,false];
+  return null;
+}
+function dead(v){const a=Math.abs(v);return a<0.15?0:Math.sign(v)*((a-0.15)/0.85);}
+
+/* ---------- înclinarea telefonului (giroscop / accelerometru) ---------- */
+// u = direcția „în sus” a lumii, în coordonatele aparatului: x spre dreapta, y spre marginea de sus, z din ecran
+const tilt={on:false,got:false,cal:false,dead:false,why:'',listening:false,asking:false,pending:null,u:[0,0,1],u0:[0,0,1],lx:0,ly:0,sx:0,sy:0};
+function onOrient(e){
+  if(e.beta==null||e.gamma==null) return;
+  const b=e.beta*Math.PI/180, g=e.gamma*Math.PI/180;
+  tilt.u=[-Math.sin(g)*Math.cos(b),Math.sin(b),Math.cos(g)*Math.cos(b)];
+  tilt.got=true;
+}
+function screenAngle(){
+  let a=0;
+  try{
+    if(screen.orientation&&typeof screen.orientation.angle==='number') a=screen.orientation.angle;
+    else if(typeof window.orientation==='number') a=window.orientation;
+  }catch(e){}
+  return (((Math.round(a/90)*90)%360)+360)%360;
+}
+function tiltCalibrate(){
+  if(!tilt.got){tilt.cal=false;return false;}
+  tilt.u0=tilt.u.slice(); tilt.cal=true; return true;
+}
+function stickShape(v){const a=Math.abs(v);if(a<0.07) return 0;const t=(a-0.07)/0.93;return Math.sign(v)*t*t;}
+function freeStick(){return settings.ctl==='stick'&&!!settings.stickFree;}
+function tiltRead(){
+  if(!tilt.on||!tilt.cal){tilt.lx=tilt.ly=tilt.sx=tilt.sy=0;return;}
+  const u=tilt.u, u0=tilt.u0;
+  // spre partea mai coborâtă, în planul aparatului (x dreapta, y în sus)
+  const k=1/clamp(u0[2],0.45,1);
+  const dx=(u0[0]-u[0])*k, dy=(u0[1]-u[1])*k;
+  let sx, sy; // spre dreapta și în jos, pe ecran
+  switch(screenAngle()){
+    case 90:  sx=-dy; sy=-dx; break;
+    case 180: sx=-dx; sy= dy; break;
+    case 270: sx= dy; sy= dx; break;
+    default:  sx= dx; sy=-dy;
+  }
+  const tmax=lerp(0.5,0.18,(settings.sens-1)/9);
+  tilt.lx=clamp(sx/tmax,-1,1); tilt.ly=clamp(sy/tmax,-1,1);
+  tilt.sx=stickShape(tilt.lx); tilt.sy=stickShape(tilt.ly);
+}
+// pornește senzorul; întoarce o promisiune cu true dacă vin date
+function enableTilt(){
+  if(tilt.on&&tilt.got) return Promise.resolve(true);
+  if(tilt.dead) return Promise.resolve(false);
+  if(tilt.asking&&tilt.pending) return tilt.pending;
+  if(!('DeviceOrientationEvent' in window)){tilt.dead=true;tilt.why='browserul nu are senzor de înclinare';return Promise.resolve(false);}
+  if(!featureAllowed('accelerometer')||!featureAllowed('gyroscope')){tilt.dead=true;tilt.why='senzorii sunt opriți de politica de permisiuni a paginii';return Promise.resolve(false);}
+  const D=window.DeviceOrientationEvent;
+  let ask;
+  try{ ask=(typeof D.requestPermission==='function')?Promise.resolve(D.requestPermission()).catch(()=>'denied'):Promise.resolve('granted'); }
+  catch(e){ ask=Promise.resolve('denied'); }
+  tilt.asking=true;
+  tilt.pending=ask.then(r=>{
+    if(r!=='granted'){tilt.dead=true;tilt.why='accesul la senzor a fost refuzat';return false;}
+    if(!tilt.listening){window.addEventListener('deviceorientation',onOrient);tilt.listening=true;}
+    tilt.on=true;
+    return new Promise(res=>{
+      const t0=performance.now();
+      const iv=setInterval(()=>{
+        if(tilt.got){clearInterval(iv);res(true);}
+        else if(performance.now()-t0>1600){clearInterval(iv);disableTilt();tilt.dead=true;tilt.why='senzorul nu trimite date (blocat de browser sau lipsă)';res(false);}
+      },50);
+    });
+  }).then(ok=>{tilt.asking=false;tilt.pending=null;return ok;});
+  return tilt.pending;
+}
+function disableTilt(){
+  if(tilt.listening){try{window.removeEventListener('deviceorientation',onOrient);}catch(e){} tilt.listening=false;}
+  tilt.on=false; tilt.got=false; tilt.cal=false; tilt.lx=tilt.ly=tilt.sx=tilt.sy=0;
+}
+
+function update(dt){
+  view.flash=Math.max(0,view.flash-dt*2.6);
+  view.fin=Math.max(0,view.fin-dt*0.9);
+  const live=(run.state==='armed'||run.state==='running')&&!openModalId;
+  const vmax=28+9*settings.sens;
+  tiltRead();
+  let dX=0,dY=0,startedNow=false;
+  const free=freeStick();
+  let fvx=0,fvy=0; // joystick liber: vitezele celor două joystick-uri, adunate pe fiecare axă (mm/s)
+  for(const h of hands){
+    const mm=h.acc; h.acc=0;
+    if(!live) continue;
+    if(free){
+      if(h.ptr!==null){
+        const m=Math.hypot(h.dfx,h.dfy);
+        if(m>1e-6){ const k=vmax*stickShape(m)/m; fvx+=h.dfx*k; fvy+=h.dfy*k; } // direcția rămâne, viteza urmează curba
+      }
+      continue;
+    }
+    let v=0; // viteza comandată în mm/s (joystick, înclinare)
+    if(settings.ctl==='stick'&&h.ptr!==null) v=vmax*stickShape(h.dfl)*invSign(h.axis);
+    else if(settings.ctl==='tilt') v=vmax*(h.axis==='x'?tilt.sx:tilt.sy)*invSign(h.axis);
+    const add=mm+v*dt;
+    if(h.axis==='x') dX+=add; else dY+=add;
+  }
+  if(free&&live){
+    dX+=clamp(fvx,-vmax,vmax)*invSign('x')*dt;
+    dY+=clamp(fvy,-vmax,vmax)*invSign('y')*dt;
+  }
+  const ax=padRead();
+  const cmd=[0,0]; // comenzile de la tastatură / gamepad, normalizate, pentru afișaj
+  if(live){
+    const kx=(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0);
+    const ky=(keys.has('KeyS')||keys.has('ArrowDown')?1:0)-(keys.has('KeyW')||keys.has('ArrowUp')?1:0);
+    const fine=(keys.has('ShiftLeft')||keys.has('ShiftRight'))?0.3:1;
+    let kcx=0,kcy=0;
+    if(kx){
+      if(kx!==keyHold.sx){keyHold.x=0;keyHold.sx=kx;}
+      keyHold.x+=dt; const sp=keySpeed(keyHold.x,vmax)*fine; const mm=kx*sp*dt; dX+=mm; spinFor('x',mm); kcx=kx*sp/vmax;
+    } else {keyHold.x=0;keyHold.sx=0;}
+    if(ky){
+      if(ky!==keyHold.sy){keyHold.y=0;keyHold.sy=ky;}
+      keyHold.y+=dt; const sp=keySpeed(keyHold.y,vmax)*fine; const mm=ky*sp*dt; dY+=mm; spinFor('y',mm); kcy=ky*sp/vmax;
+    } else {keyHold.y=0;keyHold.sy=0;}
+    const gv=[0,0];
+    if(ax){
+      // mâna stângă = maneta stângă, mâna dreaptă = maneta dreaptă
+      const vL=dead(ax[hands[0].axis==='x'?0:1]||0), vR=dead(ax[hands[1].axis==='x'?2:3]||0);
+      gv[0]=vL; gv[1]=vR;
+      const mL=Math.sign(vL)*vL*vL*vmax*dt, mR=Math.sign(vR)*vR*vR*vmax*dt;
+      if(mL){ if(hands[0].axis==='x'){dX+=mL;spinFor('x',mL);} else {dY+=mL;spinFor('y',mL);} }
+      if(mR){ if(hands[1].axis==='x'){dX+=mR;spinFor('x',mR);} else {dY+=mR;spinFor('y',mR);} }
+    }
+    hands.forEach((h,i)=>{cmd[i]=clamp((h.axis==='x'?kcx:kcy)+gv[i],-1,1);});
+    if(run.state==='armed'&&(Math.abs(dX)+Math.abs(dY))>1e-4){
+      run.state='running'; startedNow=true; lockScreen(); refreshUI();
+    }
+    if(dX||dY) movePin(dX,dY);
+    if(run.state==='running'&&!startedNow){
+      run.t+=dt;
+      if(run.touching) run.ct+=dt; else run.sinceEnd+=dt;
+    }
+  }
+  hands.forEach((h,i)=>{
+    h.cmd+=(cmd[i]-h.cmd)*Math.min(1,dt*14);
+    if(cmd[i]===0&&Math.abs(h.cmd)<0.002) h.cmd=0;
+  });
+  if(settings.zoom>1.001){
+    const k=1-Math.exp(-dt*9); cam.x+=(pin.x-cam.x)*k; cam.y+=(pin.y-cam.y)*k;
+  } else {cam.x=0;cam.y=0;}
+}
+
+/* ======================= desen ======================= */
+const cv=$('#cv'), ctx=cv.getContext('2d');
+const COL={};
+function cacheColors(){
+  const cs=getComputedStyle(document.documentElement);
+  ['disc1','disc2','slot','accent','good','bad','text','muted','panel2','ink','bg'].forEach(k=>{COL[k]=cs.getPropertyValue('--'+k).trim();});
+  const m=$('#metaTheme'); if(m) m.setAttribute('content',COL.bg);
+}
+function resize(){
+  const w=cv.clientWidth, h=cv.clientHeight; if(!w||!h) return;
+  view.dpr=Math.min(window.devicePixelRatio||1,2.5);
+  cv.width=Math.round(w*view.dpr); cv.height=Math.round(h*view.dpr);
+}
+function draw(){
+  const W=cv.width, H=cv.height; if(!W||!H) return;
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.fillStyle=COL.panel2; ctx.fillRect(0,0,W,H);
+  const s=Math.min(W,H)/(2*DISC_R+10)*settings.zoom;
+  ctx.translate(W/2,H/2); ctx.scale(s,s); ctx.translate(-cam.x,-cam.y);
+  const dpr=view.dpr;
+
+  // umbra și discul
+  ctx.save();
+  ctx.shadowColor='rgba(0,0,0,.5)'; ctx.shadowBlur=22*dpr; ctx.shadowOffsetY=7*dpr;
+  ctx.fillStyle=COL.disc2; ctx.beginPath(); ctx.arc(0,0,DISC_R,0,TAU); ctx.fill();
+  ctx.restore();
+  const g=ctx.createRadialGradient(-28,-34,6,0,0,DISC_R);
+  g.addColorStop(0,COL.disc1); g.addColorStop(1,COL.disc2);
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,0,DISC_R,0,TAU); ctx.fill();
+  if(ctx.createConicGradient){
+    const cg=ctx.createConicGradient(-0.9,0,0);
+    cg.addColorStop(0,'rgba(255,255,255,.22)'); cg.addColorStop(.1,'rgba(255,255,255,0)'); cg.addColorStop(.28,'rgba(0,0,0,.08)');
+    cg.addColorStop(.5,'rgba(255,255,255,.2)'); cg.addColorStop(.62,'rgba(255,255,255,0)'); cg.addColorStop(.8,'rgba(0,0,0,.1)'); cg.addColorStop(1,'rgba(255,255,255,.22)');
+    ctx.fillStyle=cg; ctx.fill();
+  }
+  ctx.lineWidth=0.22; ctx.strokeStyle='rgba(255,255,255,.07)';
+  for(let r=14;r<DISC_R-2;r+=3.2){ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.stroke();}
+  ctx.lineWidth=1.1; ctx.strokeStyle='rgba(255,255,255,.55)'; ctx.beginPath(); ctx.arc(0,0,DISC_R-0.55,0,TAU); ctx.stroke();
+  ctx.lineWidth=0.5; ctx.strokeStyle='rgba(0,0,0,.35)'; ctx.beginPath(); ctx.arc(0,0,DISC_R-1.3,0,TAU); ctx.stroke();
+
+  // cărarea
+  ctx.lineCap='round'; ctx.lineJoin='round';
+  ctx.strokeStyle='rgba(255,255,255,.55)'; ctx.lineWidth=G.w+1.0; ctx.stroke(G.path);
+  ctx.strokeStyle=COL.slot; ctx.lineWidth=G.w; ctx.stroke(G.path);
+
+  // urma parcursă
+  if(run.maxIdx>0){ctx.globalAlpha=.6;ctx.strokeStyle=COL.good;ctx.lineWidth=1.0;ctx.stroke(G.trail);ctx.globalAlpha=1;}
+  // linia de ghidaj
+  if(settings.guide){
+    ctx.save(); ctx.setLineDash([1.6,1.8]); ctx.lineCap='butt'; ctx.globalAlpha=.8; ctx.strokeStyle=COL.accent; ctx.lineWidth=0.4; ctx.stroke(G.path); ctx.restore();
+  }
+
+  // start și final
+  const sx0=G.X[0], sy0=G.Y[0], ex=G.X[G.n-1], ey=G.Y[G.n-1];
+  ctx.lineWidth=0.7; ctx.strokeStyle=COL.good; ctx.beginPath(); ctx.arc(sx0,sy0,G.c+2.1,0,TAU); ctx.stroke();
+  ctx.strokeStyle=COL.accent; ctx.beginPath(); ctx.arc(ex,ey,G.c+1.9,0,TAU); ctx.stroke();
+  ctx.fillStyle=COL.accent; ctx.beginPath(); ctx.arc(ex,ey,0.9,0,TAU); ctx.fill();
+  if(settings.toCentre){
+    ctx.save(); ctx.setTransform(1,0,0,1,0,0);
+    const lx=((sx0-G.dir*17)-cam.x)*s+W/2, ly=(sy0-cam.y)*s+H/2;
+    ctx.font='600 '+Math.max(11,Math.round(3.8*s))+'px system-ui,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillStyle='rgba(10,14,22,.78)'; ctx.fillText('Start',lx,ly); ctx.restore();
+  }
+
+  // pulsul de final
+  if(view.fin>0){
+    ctx.globalAlpha=view.fin; ctx.strokeStyle=COL.good; ctx.lineWidth=1.2;
+    ctx.beginPath(); ctx.arc(ex,ey,G.c+2+(1-view.fin)*34,0,TAU); ctx.stroke(); ctx.globalAlpha=1;
+  }
+  // bliț pe marginea discului la atingere
+  if(view.flash>0){
+    ctx.globalAlpha=view.flash*.9; ctx.strokeStyle=COL.bad; ctx.lineWidth=2.4;
+    ctx.beginPath(); ctx.arc(0,0,DISC_R-1.4,0,TAU); ctx.stroke(); ctx.globalAlpha=1;
+  }
+
+  // cuiul
+  const pr=PIN_D/2, hot=run.touching&&run.state!=='idle';
+  if(hot){
+    const gl=ctx.createRadialGradient(pin.x,pin.y,0,pin.x,pin.y,10);
+    gl.addColorStop(0,'rgba(255,70,90,.6)'); gl.addColorStop(1,'rgba(255,70,90,0)');
+    ctx.fillStyle=gl; ctx.beginPath(); ctx.arc(pin.x,pin.y,10,0,TAU); ctx.fill();
+  }
+  ctx.save();
+  ctx.shadowColor='rgba(0,0,0,.55)'; ctx.shadowBlur=4*dpr; ctx.shadowOffsetY=1.5*dpr;
+  const pg=ctx.createRadialGradient(pin.x-pr*.35,pin.y-pr*.4,pr*.15,pin.x,pin.y,pr);
+  if(hot){pg.addColorStop(0,'#ffd6da');pg.addColorStop(1,COL.bad);}
+  else{pg.addColorStop(0,'#ffffff');pg.addColorStop(.55,'#c9d2df');pg.addColorStop(1,'#6e7a8e');}
+  ctx.fillStyle=pg; ctx.beginPath(); ctx.arc(pin.x,pin.y,pr,0,TAU); ctx.fill();
+  ctx.restore();
+  ctx.lineWidth=0.35; ctx.strokeStyle='rgba(0,0,0,.5)'; ctx.beginPath(); ctx.arc(pin.x,pin.y,pr,0,TAU); ctx.stroke();
+}
+
+/* ======================= HUD ======================= */
+const ui={
+  time:$('#vTime'),hits:$('#vHits'),ct:$('#vCT'),prog:$('#vProg'),lamp:$('#lamp'),ctrHits:$('#ctrHits'),
+  rdL:$('#rdL'),rdR:$('#rdR')
+};
+const hudPrev={t:'',h:'',c:'',p:'',hot:null,rl:'',rr:''};
+function renderHUD(force){
+  const t=fmtTime(run.t), h=String(run.contacts), c=f2(run.ct)+' s', p=Math.round(100*run.maxIdx/(G.n-1))+'%';
+  if(force||t!==hudPrev.t){ui.time.textContent=t;hudPrev.t=t;}
+  if(force||h!==hudPrev.h){ui.hits.textContent=h;hudPrev.h=h;}
+  if(force||c!==hudPrev.c){ui.ct.textContent=c;hudPrev.c=c;}
+  if(force||p!==hudPrev.p){ui.prog.textContent=p;hudPrev.p=p;}
+  const hot=!!(run.touching&&run.state!=='idle');
+  if(force||hot!==hudPrev.hot){ui.lamp.classList.toggle('on',hot);ui.ctrHits.classList.toggle('hot',hot);hudPrev.hot=hot;}
+  const rl=readout(hands[0]), rr=readout(hands[1]);
+  if(force||rl!==hudPrev.rl){ui.rdL.textContent=rl;hudPrev.rl=rl;}
+  if(force||rr!==hudPrev.rr){ui.rdR.textContent=rr;hudPrev.rr=rr;}
+}
+function readout(h){
+  const v=h.axis==='x'?pin.x:-pin.y; // sus = pozitiv
+  const lab=h.axis==='x'?'orizontal ':'vertical ';
+  return lab+(v>=0?'+':'−')+f1(Math.abs(v))+' mm';
+}
+const AXKEYS={x:[['KeyA','ArrowLeft'],['KeyD','ArrowRight']],y:[['KeyW','ArrowUp'],['KeyS','ArrowDown']]};
+function keyLabels(h){
+  if(h.id==='L') return h.axis==='x'?['A','D']:['W','S'];
+  return h.axis==='y'?['↑','↓']:['←','→'];
+}
+function setTr(h,field,el,val){ if(h[field]!==val){el.style.transform=val;h[field]=val;} }
+function visuals(dt){
+  const ctl=settings.ctl;
+  for(const h of hands){
+    if(ctl==='crank'){
+      if(!h.rot) continue;
+      const deg=(h.ang*180/Math.PI).toFixed(1);
+      if(deg!==h.lastDeg){h.rot.setAttribute('transform','rotate('+deg+')');h.lastDeg=deg;}
+    } else if(ctl==='lever'){
+      if(!h.handle) continue;
+      const f=clamp((h.axis==='x'?pin.x:pin.y)/RANGE,-1,1);
+      const pos=(50+f*h.lf).toFixed(1);
+      if(pos!==h.lastPos){
+        if(h.axis==='x') h.handle.style.left=pos+'%'; else h.handle.style.top=pos+'%';
+        h.lastPos=pos;
+      }
+    } else if(ctl==='stick'){
+      if(!h.knob) continue;
+      if(settings.stickFree){
+        // knobul urmează degetul în orice direcție; după ridicare revine la centru (sau arată tastele/gamepadul)
+        let tx,ty;
+        if(h.ptr!==null){ tx=h.dfx; ty=h.dfy; h.vx=tx; h.vy=ty; }
+        else {
+          tx=h.axis==='x'?h.cmd:0; ty=h.axis==='y'?h.cmd:0;
+          const k=Math.min(1,dt*16);
+          h.vx+=(tx-h.vx)*k; h.vy+=(ty-h.vy)*k;
+          if(Math.abs(h.vx-tx)<0.002) h.vx=tx;
+          if(Math.abs(h.vy-ty)<0.002) h.vy=ty;
+        }
+        setTr(h,'lastTr',h.knob,'translate(calc(-50% + '+(h.vx*h.tr).toFixed(1)+'px),calc(-50% + '+(h.vy*h.tr).toFixed(1)+'px))');
+        continue;
+      }
+      const target=h.ptr!==null?h.dfl:h.cmd;
+      if(h.ptr!==null) h.vis=target;
+      else { h.vis+=(target-h.vis)*Math.min(1,dt*16); if(Math.abs(h.vis-target)<0.002) h.vis=target; }
+      const px=(h.vis*h.tr).toFixed(1);
+      setTr(h,'lastTr',h.knob,h.axis==='x'?'translate(calc(-50% + '+px+'px),-50%)':'translate(-50%,calc(-50% + '+px+'px))');
+    } else if(ctl==='pad'){
+      if(!h.grid) continue;
+      const t=(h.tex%20).toFixed(1);
+      const bp=h.axis==='x'?t+'px 0px':'0px '+t+'px';
+      if(bp!==h.lastTx){h.grid.style.backgroundPosition=bp;h.lastTx=bp;}
+      if(h.dot) setTr(h,'lastTr',h.dot,'translate('+h.fx.toFixed(0)+'px,'+h.fy.toFixed(0)+'px)');
+    } else if(ctl==='tilt'){
+      if(!h.bub) continue;
+      const v=(h.axis==='x'?tilt.lx:tilt.ly), px=(v*h.gtr).toFixed(1);
+      setTr(h,'lastTr',h.bub,h.axis==='x'?'translate(calc(-50% + '+px+'px),-50%)':'translate(-50%,calc(-50% + '+px+'px))');
+    } else if(ctl==='gamepad'){
+      if(!h.gk) continue;
+      const c=h.cmd*110;
+      setTr(h,'lastTr',h.gk,h.axis==='x'?'translate('+(-50+c).toFixed(1)+'%,-50%)':'translate(-50%,'+(-50+c).toFixed(1)+'%)');
+      const txt=padBlocked?'Gamepad blocat':(padConn?'Gamepad conectat':'Fără gamepad');
+      if(h.gt&&txt!==h.lastGt){h.gt.textContent=txt;h.lastGt=txt;}
+    } else if(ctl==='keys'){
+      if(!h.k1||!h.k2) continue;
+      const ks=AXKEYS[h.axis], a=ks[0].some(c=>keys.has(c)), b=ks[1].some(c=>keys.has(c));
+      h.k1.classList.toggle('on',a); h.k2.classList.toggle('on',b);
+    }
+  }
+}
+let last=performance.now();
+const errSeen={};
+function safe(name,fn,arg){
+  try{ fn(arg); }
+  catch(e){
+    if(!errSeen[name]){
+      errSeen[name]=String((e&&e.message)||e);
+      try{console.error('[Test Lahy] eroare în '+name+':',e);}catch(_){}
+    }
+  }
+}
+function frame(now){
+  // mai întâi programăm cadrul următor: o eroare dintr-o etapă nu mai poate opri desenul
+  requestAnimationFrame(frame);
+  const dt=Math.min(0.05,Math.max(0,(now-last)/1000)); last=now;
+  safe('update',update,dt);
+  safe('visuals',visuals,dt);
+  safe('hud',renderHUD,false);
+  safe('draw',draw);
+}
+
+/* ======================= comenzi: construcția și atingerea ======================= */
+function dialSVG(axis){
+  let ticks='';
+  for(let i=0;i<48;i++){
+    const long=i%6===0, r1=long?83:87.5;
+    ticks+='<line class="tk'+(long?' l':'')+'" x1="'+r1+'" y1="0" x2="94" y2="0" transform="rotate('+(i*7.5)+')"/>';
+  }
+  const arrows=axis==='x'
+    ?'<path class="d-arr" d="M-16 0 L-8 -6.5 L-8 6.5 Z M16 0 L8 -6.5 L8 6.5 Z"/>'
+    :'<path class="d-arr" d="M0 -16 L-6.5 -8 L6.5 -8 Z M0 16 L-6.5 8 L6.5 8 Z"/>';
+  return '<svg class="dial" viewBox="-100 -100 200 200" aria-hidden="true">'
+    +'<circle class="d-body" r="98"/>'
+    +'<g class="d-rot">'+ticks+'<circle class="d-face" r="72"/><circle class="d-knurl" r="62"/>'
+    +'<circle class="d-knob" cx="52" cy="0" r="13"/><circle class="d-knobdot" cx="52" cy="0" r="3.6"/></g>'
+    +'<circle class="d-hub" r="24"/>'+arrows+'</svg>';
+}
+function leverHTML(axis){
+  return '<div class="lever '+(axis==='x'?'h':'v')+'"><div class="track"></div><div class="mid"></div><div class="handle"></div></div>';
+}
+function stickHTML(axis){
+  if(settings.stickFree) // disc cu cruce și diagonale: knobul merge în orice direcție
+    return '<div class="stick free"><div class="sbase"><i class="sx"></i><i class="sy"></i><i class="sd1"></i><i class="sd2"></i></div><div class="sc"></div><div class="sknob"><i></i></div></div>';
+  return '<div class="stick '+(axis==='x'?'h':'v')+'"><div class="srail"></div><div class="sc"></div><div class="sknob"><i></i></div></div>';
+}
+function padHTML(axis){
+  const arr=axis==='x'
+    ?'<path d="M-11 0L-4 -6V-2.5H4V-6L11 0L4 6V2.5H-4V6Z"/>'
+    :'<path d="M0 -11L-6 -4H-2.5V4H-6L0 11L6 4H2.5V-4H6Z"/>';
+  return '<div class="tpad"><div class="tgrid"></div><svg class="tarr" viewBox="-12 -12 24 24" aria-hidden="true">'+arr+'</svg><i class="tdot"></i></div>';
+}
+function tiltHTML(axis){
+  return '<div class="bub '+(axis==='x'?'h':'v')+'"><div class="btube"></div><div class="bm"></div><div class="bbub"></div></div>';
+}
+function gpHTML(axis){
+  return '<div class="gp"><div class="gring"><i class="gl hx'+(axis==='x'?' act':'')+'"></i><i class="gl hy'+(axis==='y'?' act':'')+'"></i><i class="gk"></i></div><div class="gt"></div></div>';
+}
+function keysHTML(h){
+  const l=keyLabels(h);
+  return '<div class="kb"><span class="kc" data-k="n">'+l[0]+'</span><span class="kc" data-k="p">'+l[1]+'</span><span class="kt">Shift = mișcare fină</span></div>';
+}
+function controlHTML(h){
+  switch(settings.ctl){
+    case 'lever': return leverHTML(h.axis);
+    case 'stick': return stickHTML(h.axis);
+    case 'pad': return padHTML(h.axis);
+    case 'tilt': return tiltHTML(h.axis);
+    case 'gamepad': return gpHTML(h.axis);
+    case 'keys': return keysHTML(h);
+    default: return dialSVG(h.axis);
+  }
+}
+// mărimea mânerelor și cursa lor depind de cât loc au comenzile pe ecran
+function sizeControls(){
+  const free=freeStick();
+  hands.forEach(h=>{
+    const r=h.ctl.getBoundingClientRect();
+    const len=free?Math.min(r.width,r.height):(h.axis==='x'?r.width:r.height);
+    if(!(len>0)) return;
+    const kn=clamp(len*(free?0.3:0.28),36,58), hs=clamp(len*0.3,38,58);
+    h.ctl.style.setProperty('--kn',kn.toFixed(1)+'px');
+    if(free) h.ctl.style.setProperty('--sd',Math.min(len-2,230).toFixed(0)+'px');
+    h.ctl.style.setProperty('--hs',hs.toFixed(1)+'px');
+    h.ctl.style.setProperty('--gs',Math.max(56,Math.min(r.width-4,r.height-28,150)).toFixed(0)+'px');
+    h.lf=Math.max(10,(len*0.5-hs/2-5)/len*100); // cursa mânerului de manetă, în % din lungime
+    h.tr=free?Math.max(8,Math.min(len-2,230)/2-kn/2-4):Math.max(8,len*0.48-kn/2-5); // la capătul cursei knobul atinge marginea discului
+    h.gtr=Math.max(8,len*0.48-kn*0.3-6);
+    h.R=h.tr;
+    h.lastTr=''; h.lastPos=null;
+  });
+}
+const FREE_TAG='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>';
+function buildControls(){
+  hands[0].axis=settings.leftAxis;
+  hands[1].axis=settings.leftAxis==='x'?'y':'x';
+  const kbd=window.matchMedia&&window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+  hands.forEach(h=>{
+    h.ctl.innerHTML=controlHTML(h);
+    const q=s=>h.ctl.querySelector(s);
+    h.rot=q('.d-rot'); h.handle=q('.handle'); h.knob=q('.sknob'); h.grid=q('.tgrid'); h.dot=q('.tdot'); h.bub=q('.bbub');
+    h.gring=q('.gring'); h.gk=q('.gk'); h.gt=q('.gt'); h.k1=q('.kc[data-k="n"]'); h.k2=q('.kc[data-k="p"]');
+    h.lastDeg=null; h.lastPos=null; h.lastTr=''; h.lastTx=''; h.lastGt='';
+    h.acc=0; h.dfl=0; h.dfx=0; h.dfy=0; h.vx=0; h.vy=0; h.vis=0; h.cmd=0; h.tex=0;
+    if(h.handle&&h.axis==='x') h.handle.style.top='50%';
+    const tg=$('#tag'+h.id);
+    if(freeStick()){ tg.innerHTML=FREE_TAG; tg.title='mișcă în orice direcție'; }
+    else { tg.textContent=h.axis==='x'?'↔':'↕'; tg.title=h.axis==='x'?'mișcă stânga–dreapta':'mișcă sus–jos'; }
+    const hint=h.id==='L'?(h.axis==='x'?'A / D':'W / S'):(h.axis==='y'?'↑ / ↓':'← / →');
+    $('#hint'+h.id).textContent=(kbd&&settings.ctl!=='keys')?hint:'';
+  });
+  sizeControls();
+}
+function bindHand(h){
+  const el=h.ctl;
+  el.addEventListener('contextmenu',e=>e.preventDefault());
+  el.addEventListener('pointerdown',e=>{
+    if(!POINTER_CTL.has(settings.ctl)) return;
+    if(h.ptr!==null) return;
+    if(!(run.state==='armed'||run.state==='running')||openModalId) return;
+    h.ptr=e.pointerId; try{el.setPointerCapture(e.pointerId);}catch(err){}
+    h.lx=e.clientX; h.ly=e.clientY; h.p0x=e.clientX; h.p0y=e.clientY; h.dfl=0; h.dfx=0; h.dfy=0;
+    const r=el.getBoundingClientRect(); h.cx=r.left+r.width/2; h.cy=r.top+r.height/2; h.rl=r.left; h.rt=r.top;
+    h.la=Math.atan2(e.clientY-h.cy,e.clientX-h.cx);
+    h.fx=e.clientX-h.rl; h.fy=e.clientY-h.rt;
+    el.classList.add('on'); e.preventDefault();
+  });
+  el.addEventListener('pointermove',e=>{
+    if(e.pointerId!==h.ptr) return;
+    if(openModalId) return;
+    const c=settings.ctl;
+    if(c==='crank'){
+      const dx=e.clientX-h.cx, dy=e.clientY-h.cy;
+      if(Math.hypot(dx,dy)<14) return;
+      const a=Math.atan2(dy,dx); let da=a-h.la;
+      if(da>Math.PI) da-=TAU; else if(da<-Math.PI) da+=TAU;
+      h.la=a; h.ang+=da;
+      h.acc+=da*mmPerRad()*(h.axis==='x'?1:-1)*invSign(h.axis);
+    } else if(c==='stick'){
+      // joystick cu origine flotantă: contează cât ai tras față de locul unde ai pus degetul
+      const R=Math.max(10,h.R);
+      if(settings.stickFree){
+        // liber: vectorul tras, limitat la cerc (orice direcție, diagonale incluse)
+        let dx=(e.clientX-h.p0x)/R, dy=(e.clientY-h.p0y)/R; const m=Math.hypot(dx,dy);
+        if(m>1){ dx/=m; dy/=m; }
+        h.dfx=dx; h.dfy=dy;
+      } else {
+        const d=h.axis==='x'?(e.clientX-h.p0x):(e.clientY-h.p0y);
+        h.dfl=clamp(d/R,-1,1);
+      }
+      h.lx=e.clientX; h.ly=e.clientY;
+    } else if(c==='lever'||c==='pad'){
+      const dx=e.clientX-h.lx, dy=e.clientY-h.ly; h.lx=e.clientX; h.ly=e.clientY;
+      const d=h.axis==='x'?dx:dy;
+      h.acc+=d*leverGain()*invSign(h.axis);
+      if(c==='pad'){ h.tex+=d; h.fx=e.clientX-h.rl; h.fy=e.clientY-h.rt; }
+    }
+    e.preventDefault();
+  });
+  const end=e=>{
+    if(e.pointerId!==h.ptr) return;
+    h.ptr=null; h.dfl=0; h.dfx=0; h.dfy=0; el.classList.remove('on');
+    try{el.releasePointerCapture(e.pointerId);}catch(err){}
+  };
+  el.addEventListener('pointerup',end);
+  el.addEventListener('pointercancel',end);
+  el.addEventListener('lostpointercapture',end);
+}
+
+/* ======================= stări și interfață ======================= */
+function resetRun(st){
+  run.state=st; run.t=0; run.contacts=0; run.ct=0; run.touching=false; run.sinceEnd=9; run.maxIdx=0;
+  pin.x=G.X[0]; pin.y=G.Y[0];
+  if(settings.zoom>1.001){cam.x=pin.x;cam.y=pin.y;} else {cam.x=0;cam.y=0;}
+  G.trail=new Path2D(); G.trail.moveTo(G.X[0],G.Y[0]); G.trailIdx=0;
+  hands.forEach(h=>{
+    h.acc=0; h.dfl=0; h.dfx=0; h.dfy=0; h.cmd=0; h.vis=0; h.vx=0; h.vy=0;
+    if(h.ptr!==null){h.p0x=h.lx;h.p0y=h.ly;} // joystick ținut apăsat: originea nouă e degetul de acum
+  });
+  keyHold.x=keyHold.y=0; keyHold.sx=keyHold.sy=0;
+  view.flash=0; view.fin=0;
+  setBuzz(false);
+  if(st==='armed') tiltCalibrate();
+  if(st==='idle') unlockScreen();
+  refreshUI();
+}
+function startPressed(){
+  audioOn();
+  if(settings.ctl==='tilt'&&!(tilt.on&&tilt.got)){
+    // senzorul se cere în gestul de Start (iOS cere acordul acolo); pornim imediat, calibrăm când vin datele
+    resetRun('armed');
+    const prev=settings.ctl;
+    enableTilt().then(ok=>{
+      if(settings.ctl!=='tilt') return;
+      if(ok) tiltCalibrate(); else tiltFailed(prev);
+    });
+    return;
+  }
+  resetRun('armed');
+}
+function tiltFailed(prev){
+  const back=(prev&&prev!=='tilt'&&!ctlBlocked(prev))?prev:'crank';
+  setSetting('ctl',back);
+  showNotice('Înclinarea nu merge aici: '+(tilt.why||'senzorul nu trimite date')+'. Am trecut la '+CTL[back].name.toLowerCase()+'.',7000);
+}
+const HINTS={
+  stick:{
+    get touch(){return settings.stickFree
+      ?'Pune degetul pe un joystick și împinge în orice direcție, și pe diagonală. Poți folosi ambele, mișcările se adună. Cu cât împingi mai tare, cu atât merge mai repede.'
+      :'Pune câte un deget mare pe fiecare joystick și împinge. Cu cât împingi mai tare, cu atât merge mai repede.';},
+    get desk(){return settings.stickFree
+      ?'Ține apăsat pe un joystick și trage cu mouse-ul în orice direcție. A / D și ↑ / ↓ merg și ele. Shift = mișcare fină.'
+      :'Ține apăsat și trage cu mouse-ul. A / D și ↑ / ↓ merg și ele. Shift = mișcare fină.';}},
+  pad:{touch:'Pune câte un deget mare pe fiecare zonă și trage, ca pe un touchpad.',desk:'Trage cu mouse-ul în fiecare zonă. A / D și ↑ / ↓ merg și ele.'},
+  tilt:{touch:'Ține telefonul cât mai orizontal și înclină-l. Poziția de la Start devine orizontala.',desk:'Înclinarea are nevoie de telefon sau tabletă. Aici alege alt control.'},
+  gamepad:{touch:'Conectează un gamepad. Butonul A pornește, B reia.',desk:'Manetele analogice: stânga și dreapta. Butonul A pornește, B reia.'},
+  keys:{touch:'Cu tastatură externă: A / D și ↑ / ↓ (sau W / S). Shift = mișcare fină.',desk:'A / D și ↑ / ↓ (sau W / S). Shift = mișcare fină. R = reia.'},
+  def:{touch:'Pune câte un deget mare pe fiecare comandă. Pe telefon merge mai bine în peisaj.',desk:'A / D și ↑ / ↓ (sau W / S). Shift = mișcare fină. Mouse sau ecran tactil merg și ele.'}
+};
+function updateSummary(){
+  const trk=settings.toCentre?'spre centru':'spre margine';
+  $('#startSummary').textContent='Nivel '+levelName()+', '+CTL[settings.ctl].sum+'. Cărare '+f1(settings.slotW)+' mm, '+f1(Math.min(settings.turns,maxTurnsFor(settings.slotW)))+' spire, '+trk+'. Barem '+baremWord()+'.';
+  const touch=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
+  const hh=HINTS[settings.ctl]||HINTS.def;
+  $('#startHint').textContent=touch?hh.touch:hh.desk;
+}
+function renderCtlBtn(){
+  const c=CTL[settings.ctl];
+  $('#ctlIc').innerHTML=iconSVG(settings.ctl);
+  $('#ctlName').textContent=c.short; $('#ctlName2').textContent=c.short; $('#pickName').textContent=c.name;
+  $('#btnCtl').setAttribute('aria-label','Tip de control: '+c.name+'. Schimbă');
+  $('#btnCtl').title='Control: '+c.name;
+}
+function refreshUI(){
+  $('#startCard').hidden=run.state!=='idle';
+  $('#btnRestart').hidden=run.state==='idle';
+  $('#btnCalib').hidden=!(settings.ctl==='tilt'&&run.state!=='idle');
+  $('#banner').hidden=run.state!=='armed';
+  $('#banner').textContent=settings.ctl==='tilt'?'Înclină telefonul ca să pornească cronometrul':'Mișcă o comandă ca să pornească cronometrul';
+  updateSummary();
+  renderCtlBtn();
+  renderHUD(true);
+}
+
+/* ---------- mesaj scurt în scenă ---------- */
+let noticeTimer=null;
+function showNotice(text,ms){
+  const n=$('#notice'); if(!n) return;
+  n.textContent=text; n.hidden=false;
+  clearTimeout(noticeTimer);
+  noticeTimer=setTimeout(()=>{n.hidden=true;},ms||4200);
+}
+
+/* ---------- ferestre ---------- */
+const MODALS={result:$('#mResult'),settings:$('#mSettings'),info:$('#mInfo'),hist:$('#mHist')};
+function openModal(id){
+  closeMenus();
+  if(openModalId) MODALS[openModalId].hidden=true;
+  openModalId=id; MODALS[id].hidden=false;
+  const sh=MODALS[id].querySelector('.sheet'); sh.scrollTop=0;
+  if(id==='info') $('#srcFb').hidden=true;
+  setBuzz(false); keys.clear(); hands.forEach(h=>{h.dfl=0;h.dfx=0;h.dfy=0;});
+  const f=sh.querySelector('.btn.primary,.x'); if(f) f.focus({preventScroll:true});
+}
+function closeModal(){
+  if(!openModalId) return;
+  const id=openModalId; MODALS[id].hidden=true; openModalId=null;
+  if(id==='result'&&run.state==='done') resetRun('idle');
+  last=performance.now();
+}
+Object.keys(MODALS).forEach(id=>{
+  MODALS[id].addEventListener('pointerdown',e=>{ if(e.target===MODALS[id]) closeModal(); });
+  $$('[data-close]',MODALS[id]).forEach(b=>b.addEventListener('click',closeModal));
+});
+
+/* ---------- rezultat ---------- */
+function showResult(res,ev,lv,prevCount,prevBest){
+  const badge=$('#rBadge');
+  badge.className='rbadge '+(ev.pass?'ok':'no');
+  badge.textContent=ev.pass?'✓  În barem':'✕  Peste barem';
+  $('#rScore').textContent=ev.score;
+  const at='la nivelul '+lv+' (barem '+baremWord()+')';
+  let sub;
+  if(prevCount===0) sub='Prima încercare '+at+'.';
+  else if(ev.score>prevBest) sub='Record nou '+at+'. Înainte: '+prevBest+'.';
+  else if(ev.score===prevBest) sub='Egal cu cel mai bun scor '+at+'.';
+  else sub='Cel mai bun '+at+': '+prevBest+'.';
+  $('#rSub').textContent=sub;
+  const L=limits();
+  const rows=[
+    ['Atingeri',L.c!=null?res.contacts+' din maximum '+L.c:res.contacts+', fără limită',ev.okC],
+    ['Timp în contact',
+      L.tp!=null?f2(res.ct)+' s, limita '+f2(L.tp*Math.max(res.total,0.1))+' s ('+Math.round(L.tp*100)+'% din '+f1(res.total)+' s)'
+      :(L.t!=null?f2(res.ct)+' s din maximum '+f1(L.t)+' s':f2(res.ct)+' s, fără limită'),ev.okT],
+    ['Timp total',L.d!=null?f1(res.total)+' s din maximum '+L.d+' s':f1(res.total)+' s, fără limită',ev.okD]
+  ];
+  const ul=$('#rList'); ul.textContent='';
+  rows.forEach(r=>{
+    const li=document.createElement('li');
+    const a=document.createElement('span'); a.className='rk'; a.textContent=r[0];
+    const b=document.createElement('span'); b.className='rv'; b.textContent=r[1];
+    const c=document.createElement('span');
+    if(r[2]===null){ c.className='ri'; c.style.color='var(--muted)'; c.textContent='fără limită'; }
+    else { c.className='ri '+(r[2]?'ok':'no'); c.textContent=r[2]?'✓ în limită':'✕ peste limită'; }
+    li.append(a,b,c); ul.appendChild(li);
+  });
+  $('#rNote').textContent=baremNote();
+  openModal('result');
+}
+$('#rAgain').addEventListener('click',()=>{
+  if(openModalId) { MODALS[openModalId].hidden=true; openModalId=null; }
+  last=performance.now(); audioOn(); resetRun('armed');
+});
+$('#rSettings').addEventListener('click',()=>{ if(run.state==='done') resetRun('idle'); openModal('settings'); syncSettingsUI(); });
+
+/* ---------- setări ---------- */
+function setSetting(key,val){
+  if(key==='level'){
+    const L=LEVELS[val]; if(!L) return;
+    settings.slotW=L.slotW; settings.turns=L.turns; sanitize(); buildGeometry(); resetRun('idle');
+  } else if(key==='slotW'){
+    settings.slotW=val; sanitize(); buildGeometry(); resetRun('idle');
+  } else if(key==='turns'||key==='toCentre'||key==='cw'){
+    settings[key]=val; sanitize(); buildGeometry(); resetRun('idle');
+  } else if(key==='ctl'||key==='leftAxis'){
+    if(key==='ctl'){
+      if(!CTL[val]||(val!==settings.ctl&&ctlBlocked(val))) return;
+      if(settings.ctl==='tilt'&&val!=='tilt') disableTilt();
+    }
+    settings[key]=val; sanitize(); buildControls(); resetRun('idle');
+  } else if(key==='stickFree'){
+    settings.stickFree=!!val; sanitize();
+    if(settings.ctl==='stick'){ buildControls(); resetRun('idle'); } // alt desen și altă cursă pentru joystick
+  } else if(key==='barem'){
+    if(!BAREM[val]) return;
+    settings.barem=val;
+  } else if(key==='maxContacts'||key==='maxContactTime'||key==='maxTotal'){
+    setBaremField(key,val); return;
+  } else {
+    settings[key]=val; sanitize();
+    if(key==='sound'&&val) audioOn();
+    if(key==='sound'&&!val) setBuzz(false);
+    if(key==='zoom'){ if(settings.zoom>1.001){cam.x=pin.x;cam.y=pin.y;} else {cam.x=0;cam.y=0;} }
+  }
+  save(); syncSettingsUI(); renderHUD(true); updateSummary();
+}
+// o limită editată de mână face din baremul ales unul propriu, pornind de la valorile lui
+function setBaremField(key,val){
+  if(settings.barem!=='custom'){
+    const L=limits();
+    if(L.c!=null) settings.maxContacts=L.c;
+    if(L.t!=null) settings.maxContactTime=L.t;
+    if(L.d!=null) settings.maxTotal=L.d;
+    settings.barem='custom';
+  }
+  settings[key]=val; sanitize();
+  save(); syncSettingsUI(); renderHUD(true); updateSummary();
+}
+function syncSettingsUI(){
+  const lk=levelKey();
+  $$('#mSettings .seg').forEach(seg=>{
+    const key=seg.dataset.seg; let cur;
+    if(key==='level') cur=lk; else if(key==='toCentre'||key==='cw') cur=settings[key]?'1':'0'; else cur=settings[key];
+    $$('button',seg).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===cur)));
+  });
+  const mt=maxTurnsFor(settings.slotW);
+  $('#inW').value=settings.slotW; $('#oW').textContent=f1(settings.slotW)+' mm';
+  $('#nW').textContent='Cuiul are 4 mm, deci rămân '+f2(G.c)+' mm de joc pe fiecare parte.';
+  $('#inT').max=mt; $('#inT').value=Math.min(settings.turns,mt); $('#oT').textContent=f1(Math.min(settings.turns,mt))+' (max. '+f1(mt)+' la lățimea aleasă)';
+  $('#inS').value=settings.sens; $('#oS').textContent=settings.sens+' din 10';
+  $('#inZ').value=settings.zoom; $('#oZ').textContent=settings.zoom===1?'fără zoom':('×'+String(settings.zoom).replace('.',','));
+  $$('#mSettings input[data-sw]').forEach(i=>{i.checked=!!settings[i.dataset.sw];});
+  const L=limits();
+  $('#inMC').value=L.c==null?'':L.c; $('#inMC').placeholder='fără limită';
+  $('#inMT').value=L.t==null?'':L.t; $('#inMT').placeholder=L.tp!=null?'sub '+Math.round(L.tp*100)+'% din timp':'fără limită';
+  $('#inMD').value=L.d==null?'':L.d; $('#inMD').placeholder='fără limită';
+  $('#nBarem').textContent=baremNote();
+  $('#pickName').textContent=CTL[settings.ctl].name;
+  $('#rowStickFree').classList.toggle('dim',settings.ctl!=='stick');
+  $('#rowLeftAxis').classList.toggle('dim',freeStick()); // la joystick liber nu mai contează care mână mișcă ce ax
+  $('#nStickFree').textContent=(settings.ctl==='stick'?'':'Se aplică doar la „Joystick-uri virtuale”. ')+
+    (settings.stickFree
+      ?'Pornit: fiecare joystick mișcă cuiul în orice direcție, și pe diagonală, iar „Mâna stângă mișcă” nu mai contează. Dacă le folosești pe amândouă, mișcările se adună. Este mai ușor decât testul real.'
+      :'Oprit: fiecare mână mișcă un singur ax, ca la testul real, iar „Mâna stângă mișcă” alege care.');
+  renderSndBtn();
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('#mSettings .seg button'); if(!b) return;
+  const key=b.parentElement.dataset.seg; let v=b.dataset.v;
+  if(key==='toCentre'||key==='cw') v=(v==='1');
+  setSetting(key,v);
+});
+$('#inW').addEventListener('input',e=>setSetting('slotW',+e.target.value));
+$('#inT').addEventListener('input',e=>setSetting('turns',+e.target.value));
+$('#inS').addEventListener('input',e=>setSetting('sens',+e.target.value));
+$('#inZ').addEventListener('input',e=>setSetting('zoom',+e.target.value));
+$$('#mSettings input[data-sw]').forEach(i=>i.addEventListener('change',()=>setSetting(i.dataset.sw,i.checked)));
+[['#inMC','maxContacts'],['#inMT','maxContactTime'],['#inMD','maxTotal']].forEach(p=>{
+  $(p[0]).addEventListener('change',e=>{
+    if(e.target.value===''||!isFinite(+e.target.value)){ syncSettingsUI(); return; }
+    setSetting(p[1],+e.target.value);
+  });
+});
+$('#btnBaremReset').addEventListener('click',()=>{
+  settings.maxContacts=DEFAULTS.maxContacts; settings.maxContactTime=DEFAULTS.maxContactTime; settings.maxTotal=DEFAULTS.maxTotal;
+  settings.barem='est';
+  save(); syncSettingsUI(); renderHUD(true); updateSummary();
+});
+$('#btnFull').addEventListener('click',()=>{
+  const b=$('#btnFull');
+  const bad=()=>{ b.textContent='Nu e permis aici'; setTimeout(()=>{b.textContent='Ecran complet';},2400); };
+  try{
+    let p;
+    if(document.fullscreenEnabled===false&&!document.fullscreenElement){ bad(); return; }
+    if(document.fullscreenElement) p=document.exitFullscreen();
+    else if(document.documentElement.requestFullscreen) p=document.documentElement.requestFullscreen();
+    else { bad(); return; }
+    if(p&&p.catch) p.catch(bad);
+  }catch(e){ bad(); }
+});
+$('#btnPickCtl').addEventListener('click',()=>{ closeModal(); openCtlMenu(); });
+$('#btnCtl2').addEventListener('click',()=>{ if(ctlMenuOpen) closeCtlMenu(); else openCtlMenu(); });
+$('#btnCalib').addEventListener('click',()=>{
+  if(tiltCalibrate()) showNotice('Calibrat: poziția în care ții telefonul acum e orizontala.',3200);
+  else showNotice('Senzorul nu a trimis încă date. Mai așteaptă o clipă.',3200);
+});
+let clearTimer=null;
+$('#btnClear').addEventListener('click',e=>{
+  const b=e.currentTarget;
+  if(b.dataset.armed==='1'){ store.set('lahy.hist.v1',[]); b.dataset.armed='0'; b.textContent='Istoric șters'; clearTimeout(clearTimer); clearTimer=setTimeout(()=>{b.textContent='Șterge istoricul';},1800); return; }
+  b.dataset.armed='1'; b.textContent='Sigur? Apasă încă o dată';
+  clearTimeout(clearTimer); clearTimer=setTimeout(()=>{b.dataset.armed='0';b.textContent='Șterge istoricul';},3000);
+});
+
+/* ---------- istoric ---------- */
+const SVGNS='http://www.w3.org/2000/svg';
+function se(tag,attrs){const n=document.createElementNS(SVGNS,tag);for(const k in attrs)n.setAttribute(k,attrs[k]);return n;}
+function de(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;}
+function renderHistory(){
+  const hist=store.get('lahy.hist.v1',[]);
+  const box=$('#hBody'); box.textContent='';
+  if(!hist.length){
+    box.appendChild(de('p','empty','Încă nu ai nicio încercare. Termină un traseu și rezultatul apare aici.'));
+    return;
+  }
+  const best=hist.reduce((m,h)=>Math.max(m,h.sc),0);
+  const l5=hist.slice(-5), avg=Math.round(l5.reduce((s,h)=>s+h.sc,0)/l5.length);
+  const tiles=de('div','tiles');
+  [['Încercări',hist.length],['Cel mai bun scor',best],['Media ultimelor '+l5.length,avg]].forEach(x=>{
+    const t=de('div','tile'); t.appendChild(de('span',null,x[0])); t.appendChild(de('b',null,String(x[1]))); tiles.appendChild(t);
+  });
+  box.appendChild(tiles);
+
+  // diagramă: scorul ultimelor încercări
+  const N=Math.min(24,hist.length), data=hist.slice(-N), offset=hist.length-N;
+  box.appendChild(de('h3',null,'Scorul ultimelor '+N+' încercări'));
+  const wrap=de('div','chartbox');
+  const VW=320, VH=122, x0=28, x1=312, yTop=16, yBase=102, ph=yBase-yTop;
+  const svg=se('svg',{viewBox:'0 0 '+VW+' '+VH,role:'img','aria-label':'Scorul ultimelor '+N+' încercări, de la cea mai veche la cea mai nouă'});
+  [0,50,100].forEach(v=>{
+    const y=yBase-ph*v/100;
+    svg.appendChild(se('line',{x1:x0,x2:x1,y1:y,y2:y,class:v===0?'ch-base':'ch-grid'}));
+    const tx=se('text',{x:x0-5,y:y+3,'text-anchor':'end',class:'ch-lab'}); tx.textContent=String(v); svg.appendChild(tx);
+  });
+  const step=(x1-x0)/N, bw=Math.min(20,Math.max(3,step-2.5));
+  let bestIdx=0; data.forEach((h,i)=>{if(h.sc>data[bestIdx].sc) bestIdx=i;});
+  const tip=de('div','tip'); tip.hidden=true;
+  function showTip(i,cx){
+    const h=data[i]; tip.textContent='';
+    tip.appendChild(de('b',null,'Scor '+h.sc+(h.ok?', în barem':', peste barem')));
+    tip.appendChild(de('span',null,'Încercarea '+(offset+i+1)+', '+h.lv));
+    tip.appendChild(document.createElement('br'));
+    tip.appendChild(de('span',null,hitsTxt(h.cn)+', contact '+f2(h.ct)+' s, timp '+fmtTime(h.tt)));
+    tip.hidden=false;
+    const px=(cx/VW)*wrap.clientWidth;
+    tip.style.left=clamp(px,80,Math.max(80,wrap.clientWidth-80))+'px';
+    tip.style.top=(((yTop-6)/VH)*wrap.clientHeight+2)+'px';
+  }
+  data.forEach((h,i)=>{
+    const cx=x0+step*i+step/2, bx=cx-bw/2, bh=Math.max(2,ph*h.sc/100), top=yBase-bh, r=Math.min(4,bh,bw/2);
+    const d='M'+bx+','+yBase+' L'+bx+','+(top+r)+' Q'+bx+','+top+' '+(bx+r)+','+top+' L'+(bx+bw-r)+','+top+' Q'+(bx+bw)+','+top+' '+(bx+bw)+','+(top+r)+' L'+(bx+bw)+','+yBase+' Z';
+    const hit=se('rect',{x:x0+step*i,y:yTop-10,width:step,height:ph+10,class:'ch-hit',tabindex:'0',role:'img','aria-label':'Încercarea '+(offset+i+1)+': scor '+h.sc+(h.ok?', în barem':', peste barem')});
+    const bar=se('path',{d:d,class:'ch-bar'+(h.ok?'':' miss')});
+    hit.addEventListener('pointerenter',()=>showTip(i,cx));
+    hit.addEventListener('pointermove',()=>showTip(i,cx));
+    hit.addEventListener('click',()=>showTip(i,cx));
+    hit.addEventListener('focus',()=>showTip(i,cx));
+    hit.addEventListener('pointerleave',()=>{tip.hidden=true;});
+    hit.addEventListener('blur',()=>{tip.hidden=true;});
+    svg.appendChild(hit); svg.appendChild(bar);
+    if(i===N-1||i===bestIdx){
+      const t=se('text',{x:cx,y:top-4,class:'ch-val'}); t.textContent=String(h.sc); svg.appendChild(t);
+    }
+  });
+  wrap.appendChild(svg); wrap.appendChild(tip); box.appendChild(wrap);
+  box.appendChild(de('p','note','Bară plină: în barem. Bară cu contur: peste barem. Linia de 50 de puncte este limita baremului.'));
+
+  // lista (tabel)
+  box.appendChild(de('h3',null,'Încercări'));
+  const rows=de('div','hrows');
+  hist.slice(-30).reverse().forEach((h,k)=>{
+    const dt=new Date(h.t);
+    const r=de('div','hrow');
+    const hs=de('div','hs',String(h.sc)); const sm=de('small',null,h.ok?'✓ în barem':'✕ peste'); sm.style.color=h.ok?'var(--good)':'var(--bad)'; hs.appendChild(sm);
+    const cshort=h.ctl==='stick'?(h.sf?'joystick liber':'joystick-uri'):(CTL[h.ctl]?CTL[h.ctl].short.toLowerCase():'manivele'); // intrările vechi de joystick erau cu un ax pe mână
+    const hm=de('div','hm'); hm.appendChild(de('b',null,h.lv+', '+cshort));
+    const bmn=baremWord(BAREM[h.bm]?h.bm:'est');
+    hm.appendChild(document.createTextNode(pad2(dt.getDate())+'.'+pad2(dt.getMonth()+1)+', '+pad2(dt.getHours())+':'+pad2(dt.getMinutes())+', barem '+bmn));
+    const hc=de('div','hc',hitsTxt(h.cn)); hc.appendChild(document.createElement('br')); hc.appendChild(document.createTextNode('contact '+f2(h.ct)+' s'));
+    const ht=de('div','ht',fmtTime(h.tt));
+    r.append(hs,hm,hc,ht); rows.appendChild(r);
+  });
+  box.appendChild(rows);
+}
+
+/* ---------- teme ---------- */
+const THEMES=window.LAHY_THEMES;
+let curTheme=document.documentElement.getAttribute('data-theme')||'navy';
+function buildThemeMenu(){
+  const m=$('#themeMenu'); m.textContent='';
+  THEMES.forEach(t=>{
+    const b=document.createElement('button'); b.type='button'; b.dataset.id=t.id; b.setAttribute('role','menuitemradio');
+    const sw=de('i','sw'); sw.style.setProperty('--c1',t.bg); sw.style.setProperty('--c2',t.accent);
+    b.append(sw,de('span','nm',t.name),de('span','ck','✓'));
+    b.addEventListener('click',()=>{applyTheme(t.id);closeMenu();$('#btnTheme').focus({preventScroll:true});});
+    m.appendChild(b);
+  });
+}
+function applyTheme(id){
+  if(!THEMES.some(t=>t.id===id)) id='navy';
+  document.documentElement.setAttribute('data-theme',id);
+  try{localStorage.setItem('lahy.theme',id);}catch(e){}
+  curTheme=id; cacheColors();
+  $$('#themeMenu button').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.id===id)));
+}
+function openMenu(){ closeCtlMenu(); menuOpen=true; $('#themeMenu').hidden=false; $('#btnTheme').setAttribute('aria-expanded','true'); const c=$('#themeMenu button[aria-checked="true"]'); if(c) c.focus({preventScroll:true}); }
+function closeMenu(){ if(!menuOpen) return; menuOpen=false; $('#themeMenu').hidden=true; $('#btnTheme').setAttribute('aria-expanded','false'); }
+$('#btnTheme').addEventListener('click',()=>{ if(menuOpen) closeMenu(); else openMenu(); });
+
+/* ---------- meniul de control (butonul derulant de lângă teme) ---------- */
+let ctlMenuOpen=false;
+function ctlBlocked(id){
+  if(id==='gamepad'){
+    if(padBlocked||!featureAllowed('gamepad')) return 'blocat de browser sau de mediul în care e deschis fișierul';
+    if(!navigator.getGamepads) return 'browserul nu are suport pentru gamepad';
+  }
+  if(id==='tilt'){
+    if(tilt.dead) return tilt.why||'senzorul nu trimite date aici';
+    if(!('DeviceOrientationEvent' in window)) return 'browserul nu are senzor de înclinare';
+    if(!featureAllowed('accelerometer')||!featureAllowed('gyroscope')) return 'senzorii sunt opriți de politica de permisiuni a paginii';
+  }
+  return '';
+}
+function buildCtlMenu(){
+  const m=$('#ctlMenu'); m.textContent='';
+  CTL_ORDER.forEach(id=>{
+    const c=CTL[id], why=ctlBlocked(id);
+    const b=document.createElement('button'); b.type='button'; b.dataset.id=id; b.setAttribute('role','menuitemradio');
+    b.setAttribute('aria-checked',String(id===settings.ctl));
+    if(why) b.disabled=true;
+    const ic=de('span','mic'); ic.innerHTML=iconSVG(id);
+    const nm=de('span','nm2'); nm.appendChild(de('b',null,c.name)); nm.appendChild(de('small',null,why?('Indisponibil: '+why+'.'):c.desc));
+    b.append(ic,nm,de('span','ck','✓'));
+    b.addEventListener('click',()=>{ closeCtlMenu(); selectControl(id); const bt=$('#btnCtl'); if(bt) bt.focus({preventScroll:true}); });
+    m.appendChild(b);
+  });
+}
+function openCtlMenu(){
+  closeMenu(); buildCtlMenu();
+  ctlMenuOpen=true; $('#ctlMenu').hidden=false; $('#btnCtl').setAttribute('aria-expanded','true');
+  const c=$('#ctlMenu button[aria-checked="true"]'); if(c) c.focus({preventScroll:true});
+}
+function closeCtlMenu(){ if(!ctlMenuOpen) return; ctlMenuOpen=false; $('#ctlMenu').hidden=true; $('#btnCtl').setAttribute('aria-expanded','false'); }
+function closeMenus(){ closeMenu(); closeCtlMenu(); }
+$('#btnCtl').addEventListener('click',()=>{ if(ctlMenuOpen) closeCtlMenu(); else openCtlMenu(); });
+function selectControl(id){
+  if(!CTL[id]) return;
+  const why=ctlBlocked(id);
+  if(why){ showNotice(CTL[id].name+': '+why+'.',5000); return; }
+  const prev=settings.ctl;
+  if(id===prev){ renderCtlBtn(); return; }
+  setSetting('ctl',id);
+  if(id==='tilt'){
+    showNotice('Se pornește senzorul de înclinare…',2500);
+    enableTilt().then(ok=>{
+      if(settings.ctl!=='tilt') return;
+      if(ok){ tiltCalibrate(); showNotice('Înclinarea e pornită. La Start, poziția în care ții telefonul devine orizontala.',4800); }
+      else tiltFailed(prev);
+    });
+  } else if(id==='gamepad'){
+    showNotice(padConn?'Gamepad găsit. Mișcă manetele analogice.':'Conectează un gamepad și apasă un buton ca să fie văzut de browser.',4500);
+  }
+}
+document.addEventListener('pointerdown',e=>{
+  if(menuOpen&&!e.target.closest('#themeMenu')&&!e.target.closest('#btnTheme')) closeMenu();
+  if(ctlMenuOpen&&!e.target.closest('#ctlMenu')&&!e.target.closest('#btnCtl')&&!e.target.closest('#btnCtl2')&&!e.target.closest('#btnPickCtl')) closeCtlMenu();
+});
+
+/* ---------- butoane ---------- */
+$('#btnStart').addEventListener('click',startPressed);
+$('#btnRestart').addEventListener('click',()=>{audioOn();resetRun('armed');});
+$('#btnHow').addEventListener('click',()=>openModal('info'));
+$('#btnInfo').addEventListener('click',()=>openModal('info'));
+$('#btnSettings').addEventListener('click',()=>{syncSettingsUI();openModal('settings');});
+$('#btnHistory').addEventListener('click',()=>{renderHistory();openModal('hist');});
+
+/* ---------- butonul de sunet din bara de sus (aceeași setare ca în Setări) ---------- */
+const SND_SVG={
+  on:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.6L12 18.5v-13L7.6 9.5H4z"/><path d="M15.4 9.2a4.2 4.2 0 0 1 0 5.6"/><path d="M18.2 6.6a8 8 0 0 1 0 10.8"/></svg>',
+  off:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.6L12 18.5v-13L7.6 9.5H4z"/><path d="M16 9.6l4.8 4.8M20.8 9.6L16 14.4"/></svg>'
+};
+function renderSndBtn(){
+  const b=$('#btnSound'); if(!b) return;
+  const on=!!settings.sound, t=on?'Oprește sunetul':'Pornește sunetul';
+  if(b.dataset.on!==String(on)){ b.innerHTML=on?SND_SVG.on:SND_SVG.off; b.dataset.on=String(on); }
+  b.classList.toggle('off',!on); b.setAttribute('aria-label',t); b.title=t;
+}
+$('#btnSound').addEventListener('click',()=>{
+  setSetting('sound',!settings.sound);
+  showNotice(settings.sound?'Sunet pornit':'Sunet oprit',1200);
+});
+
+/* ---------- linkuri externe (sursele din Info) ----------
+   Unele previzualizări rulează fișierul într-un cadru care nu are voie să deschidă ferestre noi,
+   iar un link obișnuit nu face atunci nimic. Încercăm deschiderea; dacă e blocată,
+   copiem adresa și o arătăm, ca s-o lipești în browser. */
+function openExternal(url){
+  let w=null;
+  try{ w=window.open('','_blank'); }catch(e){ w=null; }
+  if(!w) return false;
+  try{ w.opener=null; }catch(e){}   // taie legătura cu pagina noastră când se poate (într-un cadru izolat, fereastra nouă e de alt domeniu și nu se poate)
+  try{ w.location.href=url; return true; }
+  catch(e){ try{ w.close(); }catch(_){} return false; }
+}
+function copyText(t){
+  const prev=document.activeElement;
+  let ok=false;
+  try{
+    const ta=document.createElement('textarea');
+    ta.value=t; ta.setAttribute('readonly',''); ta.setAttribute('aria-hidden','true');
+    ta.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none';
+    document.body.appendChild(ta); ta.focus({preventScroll:true}); ta.select(); ta.setSelectionRange(0,t.length);
+    ok=document.execCommand('copy'); ta.remove();
+  }catch(e){ ok=false; }
+  try{ if(prev&&prev.focus) prev.focus({preventScroll:true}); }catch(e){}
+  if(ok) return Promise.resolve(true);
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText&&featureAllowed('clipboard-write'))
+      return navigator.clipboard.writeText(t).then(()=>true,()=>false);
+  }catch(e){}
+  return Promise.resolve(false);
+}
+function showLinkBox(url,msg){
+  const box=$('#srcFb'), inp=$('#srcFbUrl');
+  $('#srcFbMsg').textContent=msg; inp.value=url; box.hidden=false;
+  try{ inp.focus({preventScroll:true}); inp.select(); }catch(e){}
+  try{ box.scrollIntoView({block:'nearest'}); }catch(e){}
+}
+function copyLink(url,btn,blocked){
+  copyText(url).then(ok=>{
+    if(btn){
+      if(!btn.dataset.t) btn.dataset.t=btn.textContent;
+      btn.textContent=ok?'Copiat':'Copiază manual'; btn.classList.toggle('done',ok);
+      clearTimeout(btn._t); btn._t=setTimeout(()=>{ btn.textContent=btn.dataset.t; btn.classList.remove('done'); },2200);
+    }
+    showLinkBox(url,
+      (blocked?'Aici nu se pot deschide ferestre noi. ':'')+
+      (ok?'Adresa e copiată. Lipește-o în browser.':'Nu am putut copia singur. Ține apăsat pe adresa de mai jos, alege Copiază și lipește-o în browser.'));
+  });
+}
+$('#mInfo').addEventListener('click',e=>{
+  const a=e.target.closest('a[data-ext]');
+  if(a){
+    if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey) return;
+    e.preventDefault();
+    if(!openExternal(a.href)) copyLink(a.href,a.closest('li').querySelector('.cp'),true);
+    return;
+  }
+  const b=e.target.closest('button[data-copy]');
+  if(b) copyLink(b.closest('li').querySelector('a[data-ext]').href,b,false);
+});
+
+/* ---------- tastatura ---------- */
+window.addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey) return;
+  const tag=(e.target&&e.target.tagName)||'';
+  const inField=tag==='INPUT'||tag==='SELECT'||tag==='TEXTAREA';
+  if(e.code==='Escape'){ if(menuOpen){closeMenu();return;} if(ctlMenuOpen){closeCtlMenu();return;} if(openModalId){closeModal();} return; }
+  if(openModalId||menuOpen||ctlMenuOpen) return;
+  if(MOVE_KEYS.has(e.code)){ keys.add(e.code); e.preventDefault(); return; }
+  if(e.code==='ShiftLeft'||e.code==='ShiftRight'){ keys.add(e.code); return; }
+  if((e.code==='Space'||e.code==='Enter')&&!inField&&tag!=='BUTTON'){ if(run.state==='idle'){e.preventDefault();startPressed();} return; }
+  if(e.code==='KeyR'&&!inField&&run.state!=='idle'){ audioOn(); resetRun('armed'); }
+});
+window.addEventListener('keyup',e=>{keys.delete(e.code);});
+document.addEventListener('gesturestart',e=>e.preventDefault());
+window.addEventListener('blur',()=>{keys.clear();setBuzz(false);});
+document.addEventListener('visibilitychange',()=>{ if(document.hidden){keys.clear();setBuzz(false);} else {last=performance.now();} });
+
+/* ======================= pornire ======================= */
+buildGeometry();
+buildThemeMenu();
+cacheColors();
+applyTheme(curTheme);
+buildControls();
+hands.forEach(bindHand);
+syncSettingsUI();
+resetRun('idle');
+if('ResizeObserver' in window){
+  const ro=new ResizeObserver(()=>{resize();sizeControls();});
+  ro.observe($('#stage')); ro.observe(hands[0].ctl); ro.observe(hands[1].ctl);
+}
+window.addEventListener('resize',()=>{resize();sizeControls();});
+resize();
+sizeControls();
+// verificăm din start dacă gamepadul e permis; dacă nu, nu rămâne ales
+padList();
+if(settings.ctl==='gamepad'&&ctlBlocked('gamepad')) setSetting('ctl','crank');
+// înclinare salvată: pornește singură unde nu cere acord (pe iOS se cere la Start)
+if(settings.ctl==='tilt'){
+  const D=window.DeviceOrientationEvent;
+  if(D&&typeof D.requestPermission==='function') {/* se cere la apăsarea Start */}
+  else enableTilt().then(ok=>{ if(!ok&&settings.ctl==='tilt') tiltFailed('tilt'); else if(ok) tiltCalibrate(); });
+}
+renderCtlBtn();
+requestAnimationFrame(t=>{last=t;requestAnimationFrame(frame);});
+
+/* mici cârlige pentru teste automate */
+window.__lahy={
+  settings:()=>settings, run:()=>run, pin:()=>pin, geom:()=>G, hands:()=>hands,
+  movePin:movePin, resetRun:resetRun, startPressed:startPressed, evaluate:evaluate, setSetting:setSetting,
+  nearest:(x,y)=>{nearestInfo(x,y);return {d:NEAR.d,i:NEAR.i};}, openModal:openModal, closeModal:closeModal,
+  hud:()=>({t:ui.time.textContent,h:ui.hits.textContent,c:ui.ct.textContent,p:ui.prog.textContent}),
+  limits:limits, selectControl:selectControl, openCtlMenu:openCtlMenu, closeCtlMenu:closeCtlMenu,
+  tilt:()=>tilt, padBlocked:()=>padBlocked, errs:()=>errSeen, notice:()=>{const n=$('#notice');return n.hidden?'':n.textContent;},
+  tiltRead:tiltRead, tiltCalibrate:tiltCalibrate, screenAngle:screenAngle, stickShape:stickShape, baremNote:baremNote, showNotice:showNotice
+};
+})();
+</script>
+</body>
+</html>
